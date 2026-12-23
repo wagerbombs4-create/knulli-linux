@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Settings menus, in the same colors. -->
+<theme>
+  <formatVersion>7</formatVersion>
+  <view name="menu">
+    <menuBackground name="menubg"><color>${ground}F5</color><centerColor>${ground}F5</centerColor></menuBackground>
+    <menuText name="menutitle"><fontPath>${fontTitle}</fontPath><color>${ink}</color></menuText>
+    <menuText name="menutext"><fontPath>${fontText}</fontPath><color>${ink}</color><selectedColor>${ground}</selectedColor><selectorColor>${cream}</selectorColor><separatorColor>FFFFFF20</separatorColor></menuText>
+    <menuTextSmall name="menutextsmall"><fontPath>${fontText}</fontPath><color>${quiet}</color></menuTextSmall>
+    <menuGroup name="menugroup"><fontPath>${fontBold}</fontPath><color>${cream}</color><backgroundColor>00000000</backgroundColor><separatorColor>FFFFFF20</separatorColor></menuGroup>
+    <menuText name="menufooter"><fontPath>${fontText}</fontPath><color>${quiet}</color></menuText>
+  </view>
+</theme>

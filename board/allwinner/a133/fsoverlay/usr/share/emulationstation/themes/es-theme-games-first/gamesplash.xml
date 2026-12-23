@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Shown while a game starts: the same full picture, with the game's name. -->
+<theme>
+  <formatVersion>7</formatVersion>
+  <view name="splash">
+    <splash name="splash"><backgroundColor>071E27</backgroundColor></splash>
+    <!-- The built-in picture and label are parked off screen. The extras below replace them. -->
+    <image name="background"><pos>0.5 3</pos><maxSize>0.1 0.1</maxSize></image>
+    <text name="label"><pos>0 3</pos><size>1 0.05</size></text>
+    <image name="picture" extra="true">
+      <pos>0.5 0.5</pos>
+      <origin>0.5 0.5</origin>
+      <minSize>1 1</minSize>
+      <path>firstfile({game:fanart}, {game:image}, {game:titleshot}, {game:thumbnail})</path>
+      <linearSmooth>true</linearSmooth>
+      <zIndex>1</zIndex>
+    </image>
+    <image name="fade" extra="true">
+      <pos>0 0.35</pos>
+      <size>1 0.66</size>
+      <path>./art/fade.png</path>
+      <color>071E27</color>
+      <zIndex>2</zIndex>
+    </image>
+    <text name="title" extra="true">
+      <pos>0.04688 0.30</pos>
+      <size>0.90625 0.56</size>
+      <text>{game:nameShort}</text>
+      <fontPath>./fonts/Bricolage-800.ttf</fontPath>
+      <fontSize>0.11458</fontSize>
+      <color>FFFFFF</color>
+      <alignment>left</alignment>
+      <verticalAlignment>bottom</verticalAlignment>
+      <multiLine>true</multiLine>
+      <lineSpacing>1.0</lineSpacing>
+      <zIndex>6</zIndex>
+    </text>
+    <text name="starting" extra="true">
+      <pos>0.04688 0.87</pos>
+      <size>0.90625 0.06</size>
+      <text>Starting</text>
+      <fontPath>./fonts/Bricolage-500.ttf</fontPath>
+      <fontSize>0.03906</fontSize>
+      <color>FFFFFF</color>
+      <alignment>left</alignment>
+      <verticalAlignment>center</verticalAlignment>
+      <zIndex>6</zIndex>
+    </text>
+  </view>
+</theme>

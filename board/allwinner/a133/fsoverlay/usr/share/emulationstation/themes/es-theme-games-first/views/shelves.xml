@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The list of shelves, with a picture from one of the games inside. -->
+<theme>
+  <formatVersion>7</formatVersion>
+  <view name="system">
+    <!-- The theme draws its own two hints, so the long built-in strip is parked off screen. -->
+    <helpsystem name="help">
+      <pos>0 1.2</pos>
+    </helpsystem>
+    <rectangle name="ground" extra="true">
+      <pos>0.00000 0.00000</pos>
+      <size>1.00000 1.00000</size>
+      <color>${ground}</color>
+      <zIndex>0</zIndex>
+    </rectangle>
+    <image name="shelfPicture" extra="true">
+      <pos>0.71484 0.5</pos>
+      <origin>0.5 0.5</origin>
+      <minSize>0.57031 1</minSize>
+      <path>{random:image}</path>
+      <linearSmooth>true</linearSmooth>
+      <zIndex>1</zIndex>
+    </image>
+    <rectangle name="panel" extra="true">
+      <pos>0.00000 0.00000</pos>
+      <size>0.42969 1.00000</size>
+      <color>${ground}</color>
+      <zIndex>2</zIndex>
+    </rectangle>
+    <image name="shelfFade" extra="true">
+      <pos>0.42969 0</pos>
+      <size>0.57031 0.19531</size>
+      <path>./art/fade.png</path>
+      <flipY>true</flipY>
+      <color>${ground}CC</color>
+      <zIndex>2</zIndex>
+    </image>
+    <carousel name="systemcarousel">
+      <type>vertical</type>
+      <pos>0 0</pos>
+      <size>0.42969 0.87240</size>
+      <color>00000000</color>
+      <logoSize>0.27832 0.08073</logoSize>
+      <logoPos>0.04688 0.39583</logoPos>
+      <logoScale>1.35</logoScale>
+      <logoAlignment>left</logoAlignment>
+      <maxLogoCount>7</maxLogoCount>
+      <minLogoOpacity>1</minLogoOpacity>
+      <defaultTransition>fade</defaultTransition>
+      <systemInfoDelay>0</systemInfoDelay>
+      <zIndex>20</zIndex>
+      <itemTemplate>
+        <image name="icon_recent">
+          <pos>0 0.5</pos>
+          <origin>0 0.5</origin>
+          <size>0.155 0.72</size>
+          <visible>{system:name} == 'recent'</visible>
+          <path>./art/icons/recent.png</path>
+          <color>${ink}</color>
+        </image>
+        <image name="icon_favorites">
+          <pos>0 0.5</pos>
+          <origin>0 0.5</origin>
+          <size>0.155 0.72</size>
+          <visible>{system:name} == 'favorites'</visible>
+          <path>./art/icons/favorites.png</path>
+          <color>${ink}</color>
+        </image>
+        <image name="icon_all">
+          <pos>0 0.5</pos>
+          <origin>0 0.5</origin>
+          <size>0.155 0.72</size>
+          <visible>{system:name} == 'all'</visible>
+          <path>./art/icons/all.png</path>
+          <color>${ink}</color>
+        </image>
+        <image name="icon_2players">
+          <pos>0 0.5</pos>
+          <origin>0 0.5</origin>
+          <size>0.155 0.72</size>
+          <visible>{system:name} == '2players'</visible>
+          <path>./art/icons/2players.png</path>
+          <color>${ink}</color>
+        </image>
+        <image name="icon_playnearby">
+          <pos>0 0.5</pos>
+          <origin>0 0.5</origin>
+          <size>0.155 0.72</size>
+          <visible>{system:name} == 'play nearby'</visible>
+          <path>./art/icons/playnearby.png</path>
+          <color>${ink}</color>
+        </image>
+        <image name="icon_action">
+          <pos>0 0.5</pos>
+          <origin>0 0.5</origin>
+          <size>0.155 0.72</size>
+          <visible>{system:name} == '_action'</visible>
+          <path>./art/icons/action.png</path>
+          <color>${ink}</color>
+        </image>
+        <image name="icon_adventure">
+          <pos>0 0.5</pos>
+          <origin>0 0.5</origin>
+          <size>0.155 0.72</size>
+          <visible>{system:name} == '_adventure'</visible>
+          <path>./art/icons/adventure.png</path>
+          <color>${ink}</color>
+        </image>
+        <image name="icon_platform">
+          <pos>0 0.5</pos>
+          <origin>0 0.5</origin>
+          <size>0.155 0.72</size>
+          <visible>{system:name} == '_platform'</visible>
+          <path>./art/icons/platform.png</path>
+          <color>${ink}</color>
+        </image>
+        <image name="icon_puzzle">
+          <pos>0 0.5</pos>
+          <origin>0 0.5</origin>
+          <size>0.155 0.72</size>
+          <visible>{system:name} == '_puzzle'</visible>
+          <path>./art/icons/puzzle.png</path>
+          <color>${ink}</color>
+        </image>
+        <image name="icon_racedriving">
+          <pos>0 0.5</pos>
+          <origin>0 0.5</origin>
+          <size>0.155 0.72</size>
+          <visible>{system:name} == '_racedriving'</visible>
+          <path>./art/icons/racedriving.png</path>
+          <color>${ink}</color>
+        </image>
+        <image name="icon_sports">
+          <pos>0 0.5</pos>
+          <origin>0 0.5</origin>
+          <size>0.155 0.72</size>
+          <visible>{system:name} == '_sports'</visible>
+          <path>./art/icons/sports.png</path>
+          <color>${ink}</color>
+        </image>
+        <image name="icon_musicanddance">
+          <pos>0 0.5</pos>
+          <origin>0 0.5</origin>
+          <size>0.155 0.72</size>
+          <visible>{system:name} == '_musicanddance'</visible>
+          <path>./art/icons/musicanddance.png</path>
+          <color>${ink}</color>
+        </image>
+        <image name="icon_roleplayings">
+          <pos>0 0.5</pos>
+          <origin>0 0.5</origin>
+          <size>0.155 0.72</size>
+          <visible>{system:name} == '_roleplayings'</visible>
+          <path>./art/icons/roleplayings.png</path>
+          <color>${ink}</color>
+        </image>
+        <text name="shelf">
+          <pos>0.21 0</pos>
+          <size>0.79 1</size>
+          <visible>({system:hardwareType} == 'auto collection' || {system:hardwareType} == 'custom collection')</visible>
+          <text>{system:name} == 'recent' ? "Continue" : ({system:name} == 'favorites' ? "Favorites" : ({system:name} == 'all' ? "All games" : ({system:name} == '2players' ? "Play together" : ({system:name} == 'play nearby' ? "Play nearby" : ({system:name} == '_action' ? "Action" : ({system:name} == '_adventure' ? "Adventure" : ({system:name} == '_platform' ? "Run and jump" : ({system:name} == '_puzzle' ? "Puzzles" : ({system:name} == '_racedriving' ? "Racing" : ({system:name} == '_sports' ? "Sports" : ({system:name} == '_musicanddance' ? "Music" : ({system:name} == '_roleplayings' ? "Quests" : (proper({system:fullName}))))))))))))))</text>
+          <fontPath>${fontTitle}</fontPath>
+          <fontSize>0.05729</fontSize>
+          <color>${ink}</color>
+          <alignment>left</alignment>
+          <verticalAlignment>center</verticalAlignment>
+        </text>
+        <text name="console">
+          <pos>0 0</pos>
+          <size>1 1</size>
+          <visible>{system:hardwareType} != 'auto collection' &amp;&amp; {system:hardwareType} != 'custom collection'</visible>
+          <text>{system:fullName}</text>
+          <fontPath>${fontText}</fontPath>
+          <fontSize>0.04297</fontSize>
+          <color>${quiet}</color>
+          <alignment>left</alignment>
+          <verticalAlignment>center</verticalAlignment>
+          <multiLine>true</multiLine>
+        </text>
+      </itemTemplate>
+    </carousel>
+    <text name="systemInfo"><visible>false</visible><color>00000000</color><backgroundColor>00000000</backgroundColor></text>
+    <rectangle name="openDot" extra="true">
+      <pos>0.04688 0.90625</pos>
+      <size>0.03906 0.05208</size>
+      <color>${ink}</color>
+      <roundCorners>0.5</roundCorners>
+      <zIndex>31</zIndex>
+    </rectangle>
+    <text name="openLetter" extra="true">
+      <pos>0.04688 0.90625</pos>
+      <size>0.03906 0.05208</size>
+      <text>A</text>
+      <fontPath>${fontBold}</fontPath>
+      <fontSize>0.03125</fontSize>
+      <color>${ground}</color>
+      <alignment>center</alignment>
+      <verticalAlignment>center</verticalAlignment>
+      <emptyTextDefaults>false</emptyTextDefaults>
+      <zIndex>32</zIndex>
+    </text>
+    <text name="openLabel" extra="true">
+      <pos>0.09766 0.90625</pos>
+      <size>0.07812 0.05208</size>
+      <text>Open</text>
+      <fontPath>${fontText}</fontPath>
+      <fontSize>0.03646</fontSize>
+      <color>${ink}</color>
+      <verticalAlignment>center</verticalAlignment>
+      <zIndex>32</zIndex>
+    </text>
+    <rectangle name="startDot" extra="true">
+      <pos>0.19531 0.90625</pos>
+      <size>0.08008 0.05208</size>
+      <color>${ink}</color>
+      <roundCorners>0.24</roundCorners>
+      <zIndex>31</zIndex>
+    </rectangle>
+    <text name="startLetter" extra="true">
+      <pos>0.19531 0.90625</pos>
+      <size>0.08008 0.05208</size>
+      <text>Start</text>
+      <fontPath>${fontBold}</fontPath>
+      <fontSize>0.03125</fontSize>
+      <color>${ground}</color>
+      <alignment>center</alignment>
+      <verticalAlignment>center</verticalAlignment>
+      <zIndex>32</zIndex>
+    </text>
+    <text name="startLabel" extra="true">
+      <pos>0.28711 0.90625</pos>
+      <size>0.12695 0.05208</size>
+      <text>Settings</text>
+      <fontPath>${fontText}</fontPath>
+      <fontSize>0.03646</fontSize>
+      <color>${ink}</color>
+      <verticalAlignment>center</verticalAlignment>
+      <zIndex>32</zIndex>
+    </text>
+  </view>
+</theme>

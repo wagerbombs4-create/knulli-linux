@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Clock and battery, top right. -->
+<theme>
+  <formatVersion>7</formatVersion>
+  <view name="screen">
+    <controllerActivity name="controllerActivity"><visible>false</visible></controllerActivity>
+    <batteryIndicator name="batteryIndicator"><visible>false</visible></batteryIndicator>
+    <text name="clock"><color>FFFFFF00</color></text>
+    <stackpanel name="status">
+      <pos>0.66016 0.03646</pos>
+      <size>0.29297 0.06250</size>
+      <orientation>horizontal</orientation>
+      <reverse>true</reverse>
+      <separator>0.03125</separator>
+      <batteryText name="battery"><fontPath>${fontText}</fontPath><fontSize>0.03646</fontSize><color>${ink}</color></batteryText>
+      <clock name="time"><fontPath>${fontText}</fontPath><fontSize>0.03646</fontSize><color>${ink}</color></clock>
+    </stackpanel>
+  </view>
+</theme>

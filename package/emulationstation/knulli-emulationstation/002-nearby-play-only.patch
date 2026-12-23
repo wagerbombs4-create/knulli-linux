@@ -1,0 +1,22 @@
+Remove the "Publicly announce game" switch
+
+Nearby play only: a child hosting a game must not be able to list it publicly.
+The value stays at global.netplay_public_announce in knulli.conf.
+
+diff --git a/es-app/src/guis/GuiGameOptions.cpp b/es-app/src/guis/GuiGameOptions.cpp
+index 9fe89ee..ebbb886 100644
+--- a/es-app/src/guis/GuiGameOptions.cpp
++++ b/es-app/src/guis/GuiGameOptions.cpp
+@@ -188,12 +188,6 @@ GuiGameOptions::GuiGameOptions(Window* window, FileData* game) : GuiComponent(wi
+ 							msgBox->close();
+ 						});
+ 					msgBox->addGroup(_("OPTIONS"));
+-					// pubic announce
+-					auto public_announce = std::make_shared<SwitchComponent>(mWindow);
+-					public_announce->setState(SystemConf::getInstance()->getBool("global.netplay_public_announce"));
+-					msgBox->addWithLabel(_("PUBLICLY ANNOUNCE GAME"), public_announce);
+-					msgBox->addSaveFunc([public_announce] { SystemConf::getInstance()->setBool("global.netplay_public_announce", public_announce->getState()); });
+-
+ 					// passwords
+ 					msgBox->addInputTextConfigRow(_("PLAYER PASSWORD"), "global.netplay.password", false);
+ 					msgBox->addInputTextConfigRow(_("VIEWER PASSWORD"), "global.netplay.spectatepassword", false);

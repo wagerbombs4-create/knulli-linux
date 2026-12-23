@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Games First: a theme for Knulli that puts the game before the console.
+     Change colors, fonts and shelf names here. The screens live in views/. -->
+<theme defaultTransition="fade">
+  <formatVersion>7</formatVersion>
+
+  <variables>
+    <ground>071E27</ground>
+    <ink>FFFFFF</ink>
+    <quiet>A9C6D0</quiet>
+    <cream>F6E7B4</cream>
+    <accent>E4572E</accent>
+    <fontText>./fonts/Bricolage-500.ttf</fontText>
+    <fontBold>./fonts/Bricolage-700.ttf</fontBold>
+    <fontTitle>./fonts/Bricolage-800.ttf</fontTitle>
+    <!-- The name shown for a shelf. Consoles use their full name. -->
+    <shelfName>${system.fullName}</shelfName>
+  </variables>
+
+  <include if="${system.theme} == 'auto-lastplayed'">./views/name-continue.xml</include>
+  <include if="${system.theme} == 'auto-favorites'">./views/name-favorites.xml</include>
+  <include if="${system.theme} == 'auto-allgames'">./views/name-allgames.xml</include>
+  <include if="${system.theme} == 'auto-at2players'">./views/name-2players.xml</include>
+  <include if="${system.theme} == 'play nearby'">./views/name-playnearby.xml</include>
+  <include if="${system.theme} == 'auto-action'">./views/name-action.xml</include>
+  <include if="${system.theme} == 'auto-adventure'">./views/name-adventure.xml</include>
+  <include if="${system.theme} == 'auto-platform'">./views/name-platform.xml</include>
+  <include if="${system.theme} == 'auto-puzzle'">./views/name-puzzle.xml</include>
+  <include if="${system.theme} == 'auto-racedriving'">./views/name-racedriving.xml</include>
+  <include if="${system.theme} == 'auto-sports'">./views/name-sports.xml</include>
+  <include if="${system.theme} == 'auto-musicanddance'">./views/name-musicanddance.xml</include>
+  <include if="${system.theme} == 'auto-roleplayings'">./views/name-roleplayings.xml</include>
+
+  <include>./views/shelves.xml</include>
+  <include>./views/status.xml</include>
+  <include>./views/menu.xml</include>
+
+  <!-- Continue and Favorites use the full picture. Every other shelf is a wall of covers. -->
+  <include if="${system.theme} == 'auto-lastplayed' || ${system.theme} == 'auto-favorites'">./views/picture.xml</include>
+  <include if="${system.theme} != 'auto-lastplayed' &amp;&amp; ${system.theme} != 'auto-favorites'">./views/wall.xml</include>
+</theme>

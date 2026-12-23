@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Shown while the menu starts. Swap art/logo.png and the name below for your own. -->
+<theme>
+  <formatVersion>7</formatVersion>
+  <view name="splash">
+    <splash name="splash"><backgroundColor>071E27</backgroundColor></splash>
+    <image name="background">
+      <path>./art/logo.png</path>
+      <pos>0.5 0.37760</pos>
+      <origin>0.5 0.5</origin>
+      <maxSize>0.19531 0.31250</maxSize>
+    </image>
+    <text name="brand" extra="true">
+      <pos>0.00000 0.57292</pos>
+      <size>1.00000 0.14323</size>
+      <text>gameBrick</text>
+      <fontPath>./fonts/Bricolage-800.ttf</fontPath>
+      <fontSize>0.12500</fontSize>
+      <color>F6E7B4</color>
+      <alignment>center</alignment>
+      <zIndex>6</zIndex>
+    </text>
+    <text name="label">
+      <pos>0.00000 0.80729</pos>
+      <size>1.00000 0.05729</size>
+      <fontPath>./fonts/Bricolage-500.ttf</fontPath>
+      <fontSize>0.03646</fontSize>
+      <color>F6E7B4</color>
+      <alignment>center</alignment>
+    </text>
+    <image name="progressbar"><color>FFFFFF30</color><colorEnd>FFFFFF30</colorEnd><pos>0.30469 0.89844</pos><size>0.39062 0.01302</size></image>
+    <image name="progressbar:active"><color>E4572E</color><colorEnd>E4572E</colorEnd><pos>0.30469 0.89844</pos><size>0.39062 0.01302</size></image>
+  </view>
+</theme>

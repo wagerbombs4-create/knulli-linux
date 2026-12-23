@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A wall of covers. The console name only appears under the selected game. -->
+<theme defaultView="grid">
+  <formatVersion>7</formatVersion>
+  <view name="grid">
+    <!-- The theme draws its own two hints, so the long built-in strip is parked off screen. -->
+    <helpsystem name="help">
+      <pos>0 1.2</pos>
+    </helpsystem>
+    <rectangle name="ground" extra="true">
+      <pos>0.00000 0.00000</pos>
+      <size>1.00000 1.00000</size>
+      <color>${ground}</color>
+      <zIndex>0</zIndex>
+    </rectangle>
+    <text name="shelf" extra="true">
+      <pos>0.04688 0.03646</pos>
+      <size>0.58594 0.06250</size>
+      <text>${shelfName}</text>
+      <fontPath>${fontBold}</fontPath>
+      <fontSize>0.04167</fontSize>
+      <color>${ink}</color>
+      <alignment>left</alignment>
+      <verticalAlignment>center</verticalAlignment>
+      <emptyTextDefaults>false</emptyTextDefaults>
+      <zIndex>30</zIndex>
+    </text>
+    <imagegrid name="gamegrid">
+      <pos>0.03516 0.10938</pos>
+      <size>0.92969 0.68229</size>
+      <padding>0.01172 0.01562 0.01172 0.01562</padding>
+      <margin>0.02344 0.03125</margin>
+      <autoLayout>4 2</autoLayout>
+      <autoLayoutSelectedZoom>1</autoLayoutSelectedZoom>
+      <scrollDirection>vertical</scrollDirection>
+      <zIndex>20</zIndex>
+      <itemTemplate>
+        <image name="ring">
+          <pos>-0.045 -0.042</pos>
+          <size>1.09 1.084</size>
+          <path>./art/ring-wall.png</path>
+          <color>${ink}</color>
+          <opacity>0</opacity>
+          <zIndex>5</zIndex>
+          <storyboard event="activate"><animation property="opacity" to="1" duration="1"/></storyboard>
+          <storyboard event="deactivate"><animation property="opacity" to="0" duration="1"/></storyboard>
+        </image>
+        <rectangle name="tile">
+          <pos>0 0</pos>
+          <size>1 1</size>
+          <color>17404F</color>
+          <roundCorners>0.05</roundCorners>
+          <zIndex>1</zIndex>
+        </rectangle>
+        <text name="tileName">
+          <pos>0.08 0.08</pos>
+          <size>0.86 0.86</size>
+          <text>{game:nameShort}</text>
+          <fontPath>${fontBold}</fontPath>
+          <fontSize>0.03906</fontSize>
+          <color>${ink}</color>
+          <alignment>left</alignment>
+          <verticalAlignment>top</verticalAlignment>
+          <multiLine>true</multiLine>
+          <zIndex>2</zIndex>
+        </text>
+        <image name="tileCover">
+          <pos>0.5 0.5</pos>
+          <origin>0.5 0.5</origin>
+          <minSize>1 1</minSize>
+          <path>firstfile({game:thumbnail}, {game:image})</path>
+          <roundCorners>0.05</roundCorners>
+          <linearSmooth>true</linearSmooth>
+          <zIndex>3</zIndex>
+        </image>
+      </itemTemplate>
+    </imagegrid>
+    <text name="title" extra="true">
+      <pos>0.04688 0.81250</pos>
+      <size>0.90625 0.09375</size>
+      <text>{game:nameShort}</text>
+      <fontPath>${fontTitle}</fontPath>
+      <fontSize>0.07552</fontSize>
+      <color>${ink}</color>
+      <alignment>left</alignment>
+      <verticalAlignment>center</verticalAlignment>
+      <emptyTextDefaults>false</emptyTextDefaults>
+      <multiLine>false</multiLine>
+      <zIndex>30</zIndex>
+    </text>
+    <text name="played" extra="true">
+      <pos>0.04688 0.91406</pos>
+      <size>0.58594 0.05208</size>
+      <text>{game:folder} || {game:placeholder} ? "" : empty({game:lastplayed}) ? "Not played yet" : "Last played " + elapsed({game:lastplayed})</text>
+      <fontPath>${fontText}</fontPath>
+      <fontSize>0.03646</fontSize>
+      <color>${ink}</color>
+      <alignment>left</alignment>
+      <verticalAlignment>center</verticalAlignment>
+      <emptyTextDefaults>false</emptyTextDefaults>
+      <zIndex>30</zIndex>
+    </text>
+    <rectangle name="playDot" extra="true">
+      <pos>0.65430 0.91406</pos>
+      <size>0.03906 0.05208</size>
+      <color>${ink}</color>
+      <roundCorners>0.5</roundCorners>
+      <zIndex>31</zIndex>
+    </rectangle>
+    <text name="playLetter" extra="true">
+      <pos>0.65430 0.91406</pos>
+      <size>0.03906 0.05208</size>
+      <text>A</text>
+      <fontPath>${fontBold}</fontPath>
+      <fontSize>0.03125</fontSize>
+      <color>${ground}</color>
+      <alignment>center</alignment>
+      <verticalAlignment>center</verticalAlignment>
+      <emptyTextDefaults>false</emptyTextDefaults>
+      <zIndex>32</zIndex>
+    </text>
+    <text name="playLabel" extra="true">
+      <pos>0.70508 0.91406</pos>
+      <size>0.06836 0.05208</size>
+      <text>Play</text>
+      <fontPath>${fontText}</fontPath>
+      <fontSize>0.03646</fontSize>
+      <color>${ink}</color>
+      <alignment>left</alignment>
+      <verticalAlignment>center</verticalAlignment>
+      <emptyTextDefaults>false</emptyTextDefaults>
+      <zIndex>32</zIndex>
+    </text>
+    <rectangle name="shelvesDot" extra="true">
+      <pos>0.79883 0.91406</pos>
+      <size>0.03906 0.05208</size>
+      <color>${ink}</color>
+      <roundCorners>0.5</roundCorners>
+      <zIndex>31</zIndex>
+    </rectangle>
+    <text name="shelvesLetter" extra="true">
+      <pos>0.79883 0.91406</pos>
+      <size>0.03906 0.05208</size>
+      <text>B</text>
+      <fontPath>${fontBold}</fontPath>
+      <fontSize>0.03125</fontSize>
+      <color>${ground}</color>
+      <alignment>center</alignment>
+      <verticalAlignment>center</verticalAlignment>
+      <emptyTextDefaults>false</emptyTextDefaults>
+      <zIndex>32</zIndex>
+    </text>
+    <text name="shelvesLabel" extra="true">
+      <pos>0.84961 0.91406</pos>
+      <size>0.11719 0.05208</size>
+      <text>Shelves</text>
+      <fontPath>${fontText}</fontPath>
+      <fontSize>0.03646</fontSize>
+      <color>${ink}</color>
+      <alignment>left</alignment>
+      <verticalAlignment>center</verticalAlignment>
+      <emptyTextDefaults>false</emptyTextDefaults>
+      <zIndex>32</zIndex>
+    </text>
+    <text name="md_name"><visible>false</visible></text>
+    <text name="md_description"><visible>false</visible></text>
+    <text name="md_developer"><visible>false</visible></text>
+    <text name="md_publisher"><visible>false</visible></text>
+    <text name="md_genre"><visible>false</visible></text>
+    <text name="md_players"><visible>false</visible></text>
+    <text name="md_playcount"><visible>false</visible></text>
+    <text name="md_lbl_rating"><visible>false</visible></text>
+    <text name="md_lbl_releasedate"><visible>false</visible></text>
+    <text name="md_lbl_developer"><visible>false</visible></text>
+    <text name="md_lbl_publisher"><visible>false</visible></text>
+    <text name="md_lbl_genre"><visible>false</visible></text>
+    <text name="md_lbl_players"><visible>false</visible></text>
+    <text name="md_lbl_lastplayed"><visible>false</visible></text>
+    <text name="md_lbl_playcount"><visible>false</visible></text>
+    <text name="md_lbl_gametime"><visible>false</visible></text>
+    <text name="md_gametime"><visible>false</visible></text>
+    <text name="headerText"><visible>false</visible></text>
+    <text name="logoText"><visible>false</visible></text>
+    <datetime name="md_releasedate"><visible>false</visible></datetime>
+    <datetime name="md_lastplayed"><visible>false</visible></datetime>
+    <rating name="md_rating"><visible>false</visible></rating>
+    <image name="md_image"><visible>false</visible></image>
+    <image name="md_thumbnail"><visible>false</visible></image>
+    <image name="md_marquee"><visible>false</visible></image>
+    <image name="logo"><visible>false</visible></image>
+    <image name="background"><visible>false</visible></image>
+    <video name="md_video"><visible>false</visible></video>
+  </view>
+</theme>
