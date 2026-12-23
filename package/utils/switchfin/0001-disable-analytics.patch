@@ -1,0 +1,17 @@
+Do not send usage data to Google Analytics
+
+Upstream reports the device id, the Jellyfin user id and the server URL, and
+has no setting to turn it off.
+
+diff --git a/app/src/api/analytics.cpp b/app/src/api/analytics.cpp
+index 90c91fb..cc8e368 100644
+--- a/app/src/api/analytics.cpp
++++ b/app/src/api/analytics.cpp
+@@ -38,6 +38,7 @@ Analytics::Analytics() {
+ Analytics::~Analytics() { this->ticker.stop(); }
+ 
+ void Analytics::report(const std::string& event, nlohmann::json params) {
++    return;  // Knulli: never send usage data
+     // In order for user activity to display in standard reports like Realtime, engagement_time_msec and session_id must be supplied as part of the params for an event.
+     // https://developers.google.com/analytics/devguides/collection/protocol/ga4/sending-events?client_type=gtag#optional_parameters_for_reports
+     params["engagement_time_msec"] = 100;

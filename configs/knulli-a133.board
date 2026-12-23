@@ -14,6 +14,9 @@ BR2_TARGET_ROOTFS_SQUASHFS4_ZSTD=y
 
 BR2_PACKAGE_MPV=y
 
+# Jellyfin client
+BR2_PACKAGE_SWITCHFIN=y
+
 ######
 # Linux headers same as kernel, a 4.9 series
 BR2_LINUX_KERNEL=y
