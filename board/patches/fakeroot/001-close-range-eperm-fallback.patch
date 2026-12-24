@@ -1,0 +1,17 @@
+faked: fall back to close() when close_range() is blocked
+
+Some container sandboxes (Docker with an older libseccomp) answer unknown
+system calls with EPERM instead of ENOSYS. faked then kept its output pipe
+open, and fakeroot waited on it forever while generating the root filesystem.
+
+--- a/faked.c
++++ b/faked.c
+@@ -1566,7 +1566,7 @@
+ # else /* !FAKEROOT_FAKENET */
+       close_range(0, num_fds, 0);
+ # endif
+-      if (errno == ENOSYS) {
++      if (errno == ENOSYS || errno == EPERM) {
+ #endif /* HAVE_CLOSE_RANGE */
+ 
+       /* This is the child closing its file descriptors. */
