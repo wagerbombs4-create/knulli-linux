@@ -3,7 +3,6 @@ config BR2_PACKAGE_SWITCHFIN
 	depends on BR2_INSTALL_LIBSTDCPP
 	depends on BR2_TOOLCHAIN_HAS_THREADS
 	depends on !BR2_STATIC_LIBS
-	depends on BR2_PACKAGE_HAS_LIBGLES
 	depends on BR2_PACKAGE_MPV
 	select BR2_PACKAGE_CA_CERTIFICATES
 	select BR2_PACKAGE_LIBCURL
@@ -13,8 +12,12 @@ config BR2_PACKAGE_SWITCHFIN
 	  Switchfin is a native Jellyfin client with gamepad support.
 	  It is started from the Ports menu.
 
+	  Needs an OpenGL ES driver. That is not a "depends on" because a
+	  dependency loop on BR2_PACKAGE_HAS_LIBGLES elsewhere in the tree
+	  makes kconfig read it as unset and silently drop this package.
+
 	  https://github.com/dragonflylee/switchfin
 
-comment "switchfin needs mpv, GLES and a toolchain w/ C++, threads, dynamic library"
+comment "switchfin needs mpv and a toolchain w/ C++, threads, dynamic library"
 	depends on !BR2_INSTALL_LIBSTDCPP || !BR2_TOOLCHAIN_HAS_THREADS || \
-		BR2_STATIC_LIBS || !BR2_PACKAGE_HAS_LIBGLES || !BR2_PACKAGE_MPV
+		BR2_STATIC_LIBS || !BR2_PACKAGE_MPV
