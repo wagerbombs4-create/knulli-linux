@@ -105,6 +105,7 @@ for FILE in music bios extractions kodi library saves screenshots recordings spl
             system/.config/lirc/lircd.conf \
             system/configs/emulationstation/${es_settings} \
             system/configs/emulationstation/about.info \
+            system/configs/emulationstation/collections \
             system/.kodi \
             system/configs/amiberry \
             system/configs/amiberry/whdboot \

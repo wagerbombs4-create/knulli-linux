@@ -279,3 +279,13 @@ if [ -d "${TARGET_DIR}/usr/share/batocera" ]; then
 else
     echo "No batocera directory found, skipping..."
 fi
+
+# Start with empty game folders: drop the demo games that packages preinstall.
+# The folders and their _info.txt stay, so users can still see where games go.
+echo "Removing bundled demo games..."
+for SYSTEM in c64 cannonball devilutionx gba megadrive mrboom nes pcengine prboom pygame sdlpop snes; do
+    DEMO_DIR="${TARGET_DIR}/usr/share/knulli/datainit/roms/${SYSTEM}"
+    if [ -d "${DEMO_DIR}" ]; then
+        find "${DEMO_DIR}" -mindepth 1 -maxdepth 1 ! -name "_info.txt" -exec rm -rf {} + || exit 1
+    fi
+done
