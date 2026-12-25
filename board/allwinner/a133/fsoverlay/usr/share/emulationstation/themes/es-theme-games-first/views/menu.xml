@@ -8,6 +8,8 @@
     <menuText name="menutext"><fontPath>${fontText}</fontPath><color>${ink}</color><selectedColor>${ground}</selectedColor><selectorColor>${cream}</selectorColor><separatorColor>FFFFFF20</separatorColor></menuText>
     <menuTextSmall name="menutextsmall"><fontPath>${fontText}</fontPath><color>${quiet}</color></menuTextSmall>
     <menuGroup name="menugroup"><fontPath>${fontBold}</fontPath><color>${cream}</color><backgroundColor>00000000</backgroundColor><separatorColor>FFFFFF20</separatorColor></menuGroup>
+    <!-- Without these, typed text is white on the menu app's own white box. -->
+    <menuTextEdit name="menutextedit"><inactive>./art/textinput.png</inactive><active>./art/textinput-active.png</active></menuTextEdit>
     <menuText name="menufooter"><fontPath>${fontText}</fontPath><color>${quiet}</color></menuText>
   </view>
 </theme>
