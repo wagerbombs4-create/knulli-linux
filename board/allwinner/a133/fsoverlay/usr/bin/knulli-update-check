@@ -1,0 +1,3 @@
+#!/bin/sh
+# The menu runs this to see whether there is an update.
+exec gamebrick-update check

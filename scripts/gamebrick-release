@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Turn a finished build into the files for a gameBrick release.
+
+  gamebrick-release newkey KEYFILE         make the signing key, once
+  gamebrick-release make KEYFILE KEEPDIR OUTDIR [BUILDDIR]
+
+KEYFILE is private: it stays on the build PC and never goes into the repository.
+KEEPDIR holds the system file of each earlier release, so that Bricks on those
+versions can download a small patch instead of the whole system.
+Nothing is uploaded. Put everything in OUTDIR on a GitHub release of its own.
+"""
+import hashlib, json, os, re, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PUBLIC = HERE + "/board/allwinner/a133/fsoverlay/usr/share/gamebrick/update-key.pem"
+BOARD = "trimui-brick"
+PART = 1900 * 1000 * 1000        # GitHub takes files under 2 GiB
+XDELTA = os.environ.get("XDELTA3", "xdelta3")
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 22), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def describe(path):
+    return {"name": os.path.basename(path), "size": os.path.getsize(path), "sha256": sha(path)}
+
+
+def public_of(key):
+    return subprocess.run(["openssl", "ec", "-in", key, "-pubout"], check=True, capture_output=True).stdout
+
+
+def newkey(key):
+    if os.path.exists(key) or os.path.exists(PUBLIC):
+        sys.exit("There is a key already. A Brick only accepts updates signed with the key it was built with.")
+    os.makedirs(os.path.dirname(os.path.abspath(key)), exist_ok=True)
+    old = os.umask(0o077)
+    subprocess.run(["openssl", "ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", key], check=True)
+    os.umask(old)
+    os.makedirs(os.path.dirname(PUBLIC), exist_ok=True)
+    with open(PUBLIC, "wb") as f:
+        f.write(public_of(key))
+    print(f"Private key: {key} (back it up)\nPublic key, to commit: {PUBLIC}")
+
+
+def make(key, keep, out, build):
+    rootfs = f"{build}/images/rootfs.squashfs"
+    with open(f"{build}/target/usr/share/knulli/knulli.version") as f:
+        version = f.read().strip()
+    m = re.match(r"gameBrick-(\d+\.\d+\.\d+)\b", version)
+    if not m:
+        sys.exit(f"Unexpected version: {version}")
+    with open(f"{build}/images/knulli/images/{BOARD}/firmware.sig") as f:
+        sig = dict(l.strip().split("=", 1) for l in f if "=" in l)
+    if sig["version"].strip('"') != version or sig["board"] != BOARD:
+        sys.exit("The images and the system file are from different builds")
+    with open(f"{build}/target/usr/share/gamebrick/update-key.pem", "rb") as f:
+        if f.read() != public_of(key):
+            sys.exit("This build doesn't carry the public half of that key, so it couldn't be updated later")
+    os.makedirs(out)
+    os.makedirs(keep, exist_ok=True)
+    whole = sha(rootfs)
+
+    full, size = [], os.path.getsize(rootfs)
+    with open(rootfs, "rb") as f:
+        for i in range((size + PART - 1) // PART):
+            path = f"{out}/gameBrick-{m[1]}-system.{i + 1}"
+            with open(path, "wb") as o:
+                left = PART
+                while left:
+                    b = f.read(min(left, 1 << 22))
+                    if not b:
+                        break
+                    o.write(b)
+                    left -= len(b)
+            full.append(describe(path))
+
+    def patch(old):
+        with open(f"{keep}/{old}.version") as f:
+            old_version = f.read().strip()
+        path, check = f"{out}/{old}-to-{m[1]}.patch", f"{out}/.check-{old}"
+        subprocess.run([XDELTA, "-e", "-f", "-9", "-S", "djw", "-B", "536870912", "-s", f"{keep}/{old}.squashfs", rootfs, path], check=True)
+        subprocess.run([XDELTA, "-d", "-f", "-B", "67108864", "-s", f"{keep}/{old}.squashfs", path, check], check=True)
+        good = sha(check) == whole
+        os.remove(check)
+        if not good:
+            sys.exit(f"The patch from {old} doesn't rebuild the new system")
+        return old_version, describe(path)
+
+    olds = sorted(n[:-9] for n in os.listdir(keep) if n.endswith(".squashfs") and n[:-9] != f"gameBrick-{m[1]}")
+    with ThreadPoolExecutor(2) as pool:
+        patches = dict(pool.map(patch, olds))
+
+    info = {"product": "gameBrick", "board": BOARD, "version": version, "size": size, "sha256": whole,
+            "boot": {k[:-4]: v for k, v in sig.items() if k in ("boot0.img_md5", "boot.img_md5", "env.img_md5", "boot_package.fex_md5")},
+            "full": full, "patches": patches}
+    listing = f"{out}/gamebrick-update.json"
+    with open(listing, "w") as f:
+        json.dump(info, f, indent=1)
+    subprocess.run(["openssl", "dgst", "-sha256", "-sign", key, "-out", listing + ".sig", listing], check=True)
+
+    mine = f"{keep}/gameBrick-{m[1]}"
+    subprocess.run(["cp", rootfs, mine + ".squashfs"], check=True)
+    with open(mine + ".version", "w") as f:
+        f.write(version + "\n")
+    for f in full + list(patches.values()):
+        print(f"{f['size'] / 1e6:10.1f} MB  {f['name']}")
+    print(f"Ready in {out}")
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if len(a) == 2 and a[0] == "newkey":
+        newkey(a[1])
+    elif len(a) in (4, 5) and a[0] == "make":
+        make(a[1], a[2], a[3], a[4] if len(a) == 5 else HERE + "/output/a133")
+    else:
+        sys.exit(__doc__)

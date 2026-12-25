@@ -1,0 +1,401 @@
+#!/usr/bin/env python3
+"""gameBrick firmware updater.
+
+  gamebrick-update check   print the new version and exit 0, or exit 2
+  gamebrick-update apply   download and prepare the update now (used by the menu)
+  gamebrick-update auto    the same, quietly, pausing while a game is running
+
+The running system is never touched. The new system file is built next to it
+under a name the start-up code ignores, checked against the signed release
+list, and only then renamed to knulli.update, which the next start swaps in.
+Power can be cut at any point before that rename and nothing has changed.
+Games, saves and settings are on the other partition and are not involved.
+"""
+import fcntl, hashlib, json, os, re, shutil, signal, subprocess, sys, tempfile, time
+import urllib.request
+
+ROOT = os.environ.get("GB_ROOT", "")          # only set by the tests
+BOOT = ROOT + "/boot"
+SYSTEM_FILE = BOOT + "/boot/knulli"
+WORK = ROOT + "/userdata/system/upgrade"
+STAGED = WORK + "/staged.json"
+KEY = ROOT + "/usr/share/gamebrick/update-key.pem"
+VERSION_FILE = ROOT + "/usr/share/knulli/knulli.version"
+RELEASES = "https://github.com/wagerbombs4-create/knulli-linux/releases"
+MIN_BATTERY = 30
+CHUNK = 1 << 20
+quiet = False
+
+
+class Stop(Exception):
+    """Carries a sentence for the person holding the Brick."""
+
+
+def say(text, percent=None):
+    if not quiet:
+        print(text if percent is None else f"{text}>>>{percent}", flush=True)
+
+
+def read(path):
+    with open(path) as f:
+        return f.read().strip()
+
+
+def setting(name):
+    try:
+        out = subprocess.run(["knulli-settings-get", name], capture_output=True, text=True, timeout=10)
+        return out.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def number(version):
+    m = re.match(r"gameBrick-(\d+)\.(\d+)\.(\d+)\b", version)
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def game_running():
+    for pid in os.listdir("/proc"):
+        if pid.isdigit():
+            try:
+                with open(f"/proc/{pid}/cmdline", "rb") as f:
+                    if b"emulatorlauncher" in f.read():
+                        return True
+            except OSError:
+                pass
+    return False
+
+
+def give_way():
+    while quiet and game_running():
+        time.sleep(5)
+
+
+def battery_ok():
+    base = ROOT + "/sys/class/power_supply"
+    level = None
+    try:
+        for name in os.listdir(base):
+            try:
+                if read(f"{base}/{name}/type") != "Battery":
+                    continue
+                if read(f"{base}/{name}/status") in ("Charging", "Full"):
+                    return True
+                level = int(read(f"{base}/{name}/capacity"))
+            except (OSError, ValueError):
+                pass
+    except OSError:
+        pass
+    return level is None or level >= MIN_BATTERY
+
+
+# ---- the signed release list ----
+def sources():
+    """Where to look, in order: the home server if this Brick has one, then GitHub."""
+    if os.environ.get("GB_URL"):
+        return os.environ["GB_URL"].split()
+    urls = []
+    if os.path.exists(ROOT + "/userdata/system/gamebrick-library.txt"):
+        try:
+            urls.append(read(ROOT + "/userdata/system/.cache/gamebrick-library/server") + "/updates")
+        except OSError:
+            pass
+    # The menu's "alpha" and "development" choices read a separate test release
+    test = setting("updates.type") in ("alpha", "development")
+    return urls + [RELEASES + ("/download/gameBrick-test" if test else "/latest/download")]
+
+
+def fetch_small(base, name, limit=1 << 20):
+    with urllib.request.urlopen(f"{base}/{name}", timeout=20) as r:
+        data = r.read(limit + 1)
+    if len(data) > limit:
+        raise Stop("The update list looks wrong")
+    return data
+
+
+def signature_ok(data, sig):
+    with tempfile.TemporaryDirectory() as d:
+        for name, content in (("list", data), ("sig", sig)):
+            with open(f"{d}/{name}", "wb") as f:
+                f.write(content)
+        return subprocess.run(["openssl", "dgst", "-sha256", "-verify", KEY, "-signature", f"{d}/sig", f"{d}/list"],
+                              capture_output=True).returncode == 0
+
+
+def boot_parts():
+    """Checksums of the start-up partitions this card was made with."""
+    parts = {}
+    with open(BOOT + "/boot/firmware.sig") as f:
+        for line in f:
+            m = re.match(r"(boot0\.img|boot\.img|env\.img|boot_package\.fex)_md5=([0-9a-f]{32})$", line.strip())
+            if m:
+                parts[m.group(1)] = m.group(2)
+    return parts
+
+
+def find_update():
+    """The signed release list if one holds a newer gameBrick for this Brick, otherwise None."""
+    problem, answered = None, False
+    for base in sources():
+        try:
+            info = find_update_at(base)
+            answered = True
+            if info:
+                return info
+        except Stop as e:
+            problem = problem or e
+    if problem and not answered:
+        raise problem
+    return None
+
+
+def find_update_at(base):
+    if not os.path.exists(KEY):
+        raise Stop("This gameBrick can't check for updates")
+    try:
+        data, sig = fetch_small(base, "gamebrick-update.json"), fetch_small(base, "gamebrick-update.json.sig")
+    except OSError:
+        raise Stop("Couldn't reach the update page")
+    if not signature_ok(data, sig):
+        raise Stop("The update isn't signed by gameBrick, so it was refused")
+    info = json.loads(data)
+    new, now = number(info["version"]), number(read(VERSION_FILE))
+    if info["product"] != "gameBrick" or info["board"] != read(BOOT + "/boot/knulli.board"):
+        raise Stop("The update is for a different device")
+    if not new or not now or new <= now:
+        return None
+    if info["boot"] != boot_parts():
+        # New kernel or boot loader: those can't be replaced safely from here
+        raise Stop("This update needs a freshly written card")
+    for f in files_in(info):
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", f["name"]):
+            raise Stop("The update list looks wrong")
+        f["url"] = f"{base}/{f['name']}"
+    return info
+
+
+def files_in(info):
+    return info["full"] + list(info.get("patches", {}).values())
+
+
+# ---- downloading ----
+def sha256_of(path, text=None):
+    h, done, total, last = hashlib.sha256(), 0, max(os.path.getsize(path), 1), -1
+    with open(path, "rb") as f:
+        os.posix_fadvise(f.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)   # read the card, not memory
+        while True:
+            b = f.read(CHUNK)
+            if not b:
+                return h.hexdigest()
+            h.update(b)
+            done += len(b)
+            if done * 100 // total != last:
+                last = done * 100 // total
+                if text:
+                    say(text, last)
+                give_way()
+
+
+def download(f, before, total):
+    """Fetch one file, carrying on from where an earlier try stopped."""
+    path = f"{WORK}/{f['name']}"
+    if os.path.exists(path) and os.path.getsize(path) == f["size"] and sha256_of(path) == f["sha256"]:
+        return path
+    part, tries = path + ".part", 0
+    while True:
+        have = os.path.getsize(part) if os.path.exists(part) else 0
+        if have > f["size"]:
+            os.remove(part)
+            have = 0
+        if have == f["size"]:
+            break
+        try:
+            req = urllib.request.Request(f["url"], headers={"Range": f"bytes={have}-"} if have else {})
+            with urllib.request.urlopen(req, timeout=60) as r, open(part, "ab" if have and r.status == 206 else "wb") as out:
+                got, last = out.tell(), -1
+                while got < f["size"]:
+                    b = r.read(min(CHUNK, f["size"] - got))
+                    if not b:
+                        break
+                    out.write(b)
+                    got += len(b)
+                    percent = (before + got) * 100 // total
+                    if percent != last:
+                        last = percent
+                        say("Downloading", percent)
+                    give_way()
+                out.flush()
+                os.fsync(out.fileno())
+            tries = 0 if got > have else tries + 1
+        except OSError:
+            tries += 1
+        if tries >= 4:
+            raise Stop("The download stopped. It carries on next time")
+        if tries:
+            time.sleep(3 * tries)
+    if sha256_of(part) != f["sha256"]:
+        os.remove(part)
+        raise Stop("The download was damaged. Try again")
+    os.replace(part, path)
+    return path
+
+
+def room(path, need):
+    if shutil.disk_usage(path).free < need + 50 * CHUNK:
+        raise Stop("There isn't enough free space on the card")
+
+
+# ---- building the new system file ----
+class BootWritable:
+    def __enter__(self):
+        if not ROOT:
+            subprocess.run(["mount", "-o", "remount,rw", BOOT], check=True)
+
+    def __exit__(self, *_):
+        os.sync()
+        if not ROOT:
+            subprocess.run(["mount", "-o", "remount,ro", BOOT])
+
+
+def remove(*paths):
+    for p in paths:
+        if os.path.exists(p):
+            os.remove(p)
+
+
+def run_patch(patch, new, size):
+    p = subprocess.Popen(["xdelta3", "-d", "-f", "-B", "67108864", "-s", SYSTEM_FILE, patch, new],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    held, last = False, -1
+    try:
+        while p.poll() is None:
+            time.sleep(0.5)
+            hold = quiet and game_running()
+            if hold != held:
+                p.send_signal(signal.SIGSTOP if hold else signal.SIGCONT)
+                held = hold
+            percent = min(os.path.getsize(new) * 100 // size, 99) if os.path.exists(new) else 0
+            if percent != last:
+                last = percent
+                say("Preparing", percent)
+    finally:
+        if p.poll() is None:
+            p.kill()
+            p.wait()
+    return p.returncode == 0
+
+
+def join(parts, new, size):
+    done, last = 0, -1
+    with open(new, "wb") as out:
+        for path in parts:
+            with open(path, "rb") as f:
+                while True:
+                    b = f.read(CHUNK)
+                    if not b:
+                        break
+                    out.write(b)
+                    done += len(b)
+                    if done * 100 // size != last:
+                        last = done * 100 // size
+                        say("Preparing", last)
+                    give_way()
+
+
+def build(info, how, files):
+    """Write knulli.new, check it, and rename it to knulli.update. True if it worked."""
+    new, ready = SYSTEM_FILE + ".new", SYSTEM_FILE + ".update"
+    with BootWritable():
+        try:
+            remove(new, ready)               # there is only room for one new system file
+            room(BOOT, info["size"])
+            if how == "patch":
+                if not run_patch(files[0], new, info["size"]):
+                    return False
+            else:
+                join(files, new, info["size"])
+            with open(new, "rb") as f:
+                os.fsync(f.fileno())
+            if os.path.getsize(new) != info["size"] or sha256_of(new, "Checking") != info["sha256"]:
+                return False
+            with open(STAGED + ".new", "w") as f:
+                json.dump({"version": info["version"], "sha256": info["sha256"]}, f)
+            os.replace(STAGED + ".new", STAGED)
+            os.sync()
+            os.replace(new, ready)
+            return True
+        finally:
+            remove(new)
+
+
+def staged():
+    try:
+        with open(STAGED) as f:
+            return json.load(f)["version"] if os.path.exists(SYSTEM_FILE + ".update") else None
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def prepare(info):
+    if staged() == info["version"]:
+        return
+    if not battery_ok():
+        raise Stop(f"Charge the Brick first. It needs {MIN_BATTERY}% battery")
+    keep = {f["name"] + end for f in files_in(info) for end in ("", ".part")}
+    for name in os.listdir(WORK):                     # leftovers of older updates
+        if name not in keep and name != "lock" and os.path.isfile(f"{WORK}/{name}"):
+            os.remove(f"{WORK}/{name}")
+    patch = info.get("patches", {}).get(read(VERSION_FILE))
+    if patch:
+        room(WORK, patch["size"])
+        if build(info, "patch", [download(patch, 0, patch["size"])]):
+            remove(f"{WORK}/{patch['name']}")
+            return
+        remove(f"{WORK}/{patch['name']}")             # this card's system file isn't the one we expected
+    total = sum(f["size"] for f in info["full"])
+    room(WORK, total)
+    files, before = [], 0
+    for f in info["full"]:
+        files.append(download(f, before, total))
+        before += f["size"]
+    worked = build(info, "full", files)
+    remove(*files)
+    if not worked:
+        raise Stop("The update didn't write correctly. The card may be failing")
+
+
+def main():
+    global quiet
+    what = sys.argv[1] if len(sys.argv) > 1 else ""
+    if what not in ("check", "apply", "auto"):
+        print(__doc__)
+        return 1
+    quiet = what == "auto"
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))   # so /boot goes back to read-only
+    os.makedirs(WORK, exist_ok=True)
+    try:
+        info = find_update()
+        if what == "check":
+            print(info["version"] if info else "No update available")
+            return 0 if info else 2
+        if not info:
+            say("No update available")
+            return 2
+        lock = open(WORK + "/lock", "w")
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            raise Stop("The update is already on its way")
+        prepare(info)
+        print(info["version"] if quiet else "Restart to finish", flush=True)
+        return 0
+    except Stop as e:
+        print(e, flush=True)
+        return 3
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as e:
+        print(f"The update didn't work ({type(e).__name__})", flush=True)
+        return 3
+
+
+if __name__ == "__main__":
+    sys.exit(main())

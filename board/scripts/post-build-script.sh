@@ -229,9 +229,8 @@ if ! [[ -z "${SYSTEM_GETTY_PORT}" ]]; then
 fi
 
 # gameBrick
-# The updater only knows stock Knulli images and would replace gameBrick with one.
-# Without it the menu hides its update entries and never checks for updates.
-rm -f "${TARGET_DIR}/usr/bin/knulli-upgrade"
+# Never report to Knulli's statistics server, also on cards whose settings still ask for it.
+rm -f "${TARGET_DIR}/etc/init.d/S97stats" "${TARGET_DIR}/usr/bin/knulli-report-stats"
 
 # Knulli
 # Add OS name
