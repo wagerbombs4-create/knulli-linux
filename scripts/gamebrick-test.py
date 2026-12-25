@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Tests for gamebrick-update, gamebrick-library and the home server, on small made-up files.
+"""Tests for gamebrick-update, the home library and the home server with its web page, on small made-up files.
 Needs openssl and xdelta3. Nothing outside a temporary folder is touched."""
-import hashlib, hmac, http.client, http.server, json, os, random, shutil, signal, socket, subprocess, sys, tempfile, threading, time, unittest
+import hashlib, hmac, http.client, http.server, json, os, random, shutil, signal, socket, subprocess, sys, tempfile, threading, time, unittest, urllib.parse, zipfile, io, zlib
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIN = HERE + "/board/allwinner/a133/fsoverlay/usr/bin"
-SERVER = HERE + "/gamebrick-server/server.py"
+SHARE = HERE + "/board/allwinner/a133/fsoverlay/usr/share/gamebrick"
+SERVER = HERE + "/gamebrick-server/app/server.py"
 SIG = "".join(f"{n}_md5={hashlib.md5(n.encode()).hexdigest()}\n" for n in ("boot0.img", "boot.img", "env.img", "boot_package.fex"))
 
 
@@ -234,6 +235,8 @@ class Games(unittest.TestCase):
         shutil.copy(self.t + "/config/gamebrick-library.txt", self.root + "/userdata/system/") if os.path.isdir(self.root + "/userdata/system") else (
             os.makedirs(self.root + "/userdata/system"), shutil.copy(self.t + "/config/gamebrick-library.txt", self.root + "/userdata/system/"))
 
+    more = {}
+
     @staticmethod
     def free():
         with socket.socket() as s:
@@ -244,7 +247,7 @@ class Games(unittest.TestCase):
         os.makedirs(self.t + "/config", exist_ok=True); os.makedirs(self.t + "/updates", exist_ok=True)
         put(self.t + "/updates/a.json", "0123456789")
         env = {**os.environ, "LIBRARY": self.lib, "UPDATES": self.t + "/updates", "CONFIG": self.t + "/config", "SETTLE": "0",
-               "PORT": str(self.port), "ADDRESS": f"http://127.0.0.1:{self.port}"}
+               "PORT": str(self.port), "PYTHONDONTWRITEBYTECODE": "1", **self.more, "ADDRESS": f"http://127.0.0.1:{self.port}"}
         self.srv = subprocess.Popen([sys.executable, SERVER], env=env, stdout=subprocess.PIPE, text=True)
         self.addCleanup(self.srv.stdout.close); self.addCleanup(self.srv.wait); self.addCleanup(self.srv.kill)
         self.srv.stdout.readline()
@@ -261,10 +264,18 @@ class Games(unittest.TestCase):
             put(folder + "/gamelist.xml", f"<gameList><game><path>./{file}</path><name>{name}</name><desc>Jump &amp; run</desc>"
                 f"<image>./images/Mario-image.png</image><playcount>77</playcount></game></gameList>")
 
-    def sync(self, code=0):
-        r = subprocess.run([sys.executable, BIN + "/gamebrick-library"], env=self.env, capture_output=True, text=True)
+    def look(self, code=0):
+        """What the background job does."""
+        r = subprocess.run([sys.executable, SHARE + "/library.py"], env=self.env, capture_output=True, text=True)
         self.assertEqual((r.returncode, r.stderr), (code, ""), r.stdout)
         return r.stdout
+
+    def brick(self, code, **env):
+        """Runs a few lines on the Brick's side, as the Get games screen would."""
+        code = "import library as L\nheld = L.lock()\ns = L.Server()\noffer = L.not_here_yet(s.games())\ng = {x['file']: x for x in offer}\n" + code
+        r = subprocess.run([sys.executable, "-c", code], env={**self.env, "PYTHONPATH": SHARE, **env}, capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stderr), (0, ""), r.stdout)
+        return r.stdout.strip()
 
     def on(self, rel): return self.root + "/userdata/roms/" + rel
 
@@ -276,47 +287,80 @@ class Games(unittest.TestCase):
         c.close()
         return r.status, body
 
-    def test_adds_games_and_tells_the_menu(self):
-        self.assertIn("2 new games", self.sync())
+    def test_looking_never_adds_and_says_so_once(self):
+        before = sorted(os.walk(self.root + "/userdata/roms"))
+        self.assertIn("2 new games", self.look())
+        self.assertEqual(sorted(os.walk(self.root + "/userdata/roms")), before)
+        self.assertEqual([p for p, _ in Menu.got], ["/notify"])
+        self.assertEqual(self.look(), "")
+        self.rom("snes", "Third.sfc", b"3" * 99)
+        self.assertIn("New in Get games: Third.sfc", self.look())
+        self.assertEqual(get(self.root + "/userdata/system/.cache/gamebrick-library/server").decode(), f"http://127.0.0.1:{self.port}")
+
+    def test_grab_one_game(self):
+        out = self.brick("L.grab(s, g['Mario.sfc'], lambda d, t: print(d, t))\nprint(len(L.not_here_yet(s.games())))")
+        self.assertEqual(out.split("\n")[-2:], ["5010 5010", "1"])
         self.assertEqual(get(self.on("snes/Mario.sfc")), b"mario" * 1000)
-        self.assertEqual(get(self.on("snes/Pokémon & co.zip")), b"p" * 999)
-        self.assertEqual(sorted(os.listdir(self.on("snes"))), sorted(["Mario.sfc", "Pokémon & co.zip", "images"]))
-        self.assertEqual(os.listdir(self.on("ports")), [])
+        self.assertEqual(sorted(os.listdir(self.on("snes"))), ["Mario.sfc", "images"])
         self.assertEqual(get(self.root + "/userdata/saves/snes/Mario.srm"), b"my save")
         path, body = Menu.got[0]
         self.assertEqual(path, "/addgames/snes")
-        g = {n.findtext("path"): n for n in ET.fromstring(body)}["./Mario.sfc"]
-        self.assertEqual((g.findtext("name"), g.findtext("desc"), g.findtext("image"), g.findtext("playcount")),
-                         ("Super Mario World", "Jump & run", "./images/Mario-image.png", None))
-        self.assertEqual(self.sync(), "")
+        n = ET.fromstring(body)[0]
+        self.assertEqual([n.findtext(k) for k in ("path", "name", "desc", "image", "playcount")],
+                         ["./Mario.sfc", "Super Mario World", "Jump & run", "./images/Mario-image.png", None])
 
-    def test_updates_only_its_own_and_never_deletes(self):
-        put(self.on("snes/Mario.sfc"), b"a different mario")
-        self.sync()
-        self.assertEqual(get(self.on("snes/Mario.sfc")), b"a different mario")
-        self.rom("snes", "Pokémon & co.zip", b"newer")
-        self.sync()
-        self.assertEqual(get(self.on("snes/Pokémon & co.zip")), b"newer")
-        os.remove(self.lib + "/roms/snes/Pokémon & co.zip")
-        self.sync()
-        self.assertEqual(get(self.on("snes/Pokémon & co.zip")), b"newer")
-
-    def test_deleted_on_the_brick_stays_deleted(self):
-        self.sync()
+    def test_deleted_games_can_be_picked_again(self):
+        self.brick("L.grab(s, g['Mario.sfc'])")
         os.remove(self.on("snes/Mario.sfc"))
-        self.sync()
+        self.assertEqual(self.brick("print(len(offer)); L.grab(s, g['Mario.sfc'])"), "2")
+        self.assertEqual(get(self.on("snes/Mario.sfc")), b"mario" * 1000)
+
+    def test_never_replaces_a_game(self):
+        put(self.on("snes/Mario.sfc"), b"a different mario")
+        self.assertEqual(self.brick("print('Mario.sfc' in g)\nL.grab(s, next(x for x in s.games() if x['file'] == 'Mario.sfc'))"), "False")
+        self.assertEqual(get(self.on("snes/Mario.sfc")), b"a different mario")
+
+    def test_same_game_under_another_name_is_not_offered(self):
+        put(self.on("snes/smw (U).smc"), b"x")
+        put(self.on("snes/gamelist.xml"), "<gameList><game><path>./smw (U).smc</path><name>Super Mario World (USA)</name></game></gameList>")
+        self.assertEqual(self.brick("print(len(offer))"), "1")
+        os.remove(self.on("snes/smw (U).smc"))          # the list may still name a deleted game
+        self.assertEqual(self.brick("print(len(offer))"), "2")
+
+    def test_stop_and_full_card_leave_nothing(self):
+        self.brick("""
+def stop(d, t): raise L.Stopped
+try: L.grab(s, g['Mario.sfc'], stop)
+except L.Stopped: pass
+L.KEEP_FREE = 1 << 60
+try: L.grab(s, g['Mario.sfc'])
+except OSError as e: assert e.errno == 28
+else: raise SystemExit(1)""")
         self.assertFalse(os.path.exists(self.on("snes/Mario.sfc")))
+        self.assertEqual([f for _, _, fs in os.walk(self.root) for f in fs if f.endswith((".part", ".new"))], [])
+
+    def test_busy_menu_is_told_later(self):
+        put(self.t + "/bin/pidof", "#!/bin/sh\nexit 0\n")
+        os.chmod(self.t + "/bin/pidof", 0o755)
+        Menu.status = 500
+        self.brick("L.grab(s, g['Mario.sfc'])", PATH=self.t + "/bin:" + os.environ["PATH"])
+        self.assertFalse(os.path.exists(self.on("snes/gamelist.xml")))
+        Menu.got, Menu.status = [], 200
+        self.look()
+        self.assertEqual(Menu.got[0][0], "/addgames/snes")
+        Menu.got = []
+        self.look()
+        self.assertEqual(Menu.got, [])
 
     def test_keeps_favourites_without_a_menu(self):
         put(self.on("snes/gamelist.xml"), "<gameList><game><path>./Mario.sfc</path><name>MINE</name><favorite>true</favorite>"
             "<playcount>5</playcount></game><game><path>./other.sfc</path><name>Other</name></game></gameList>")
         self.env["GB_ES"] = "http://127.0.0.1:1"
-        self.sync()
+        self.brick("L.grab(s, g['Mario.sfc'])")
         root = ET.parse(self.on("snes/gamelist.xml")).getroot()
-        g = {n.findtext("path"): n for n in root}
-        m = g["./Mario.sfc"]
+        m = {n.findtext("path"): n for n in root}["./Mario.sfc"]
         self.assertEqual([m.findtext(k) for k in ("name", "favorite", "playcount", "image")], ["MINE", "true", "5", "./images/Mario-image.png"])
-        self.assertEqual(len(root), 3)
+        self.assertEqual(len(root), 2)
 
     def test_server_gives_nothing_else(self):
         key = bytes.fromhex(get(self.t + "/config/key").decode())
@@ -334,7 +378,7 @@ class Games(unittest.TestCase):
 
     def test_wrong_server_and_wrong_key(self):
         put(self.root + "/userdata/system/gamebrick-library.txt", f"server=http://127.0.0.1:{self.port}\nkey={'ab' * 32}\n")
-        self.sync(3)
+        self.look(3)
         self.assertEqual(os.listdir(self.on("snes")), [])
 
     def test_hostile_list_from_a_paired_server(self):
@@ -352,13 +396,164 @@ class Games(unittest.TestCase):
         h = http.server.HTTPServer(("127.0.0.1", self.port), H)
         threading.Thread(target=h.serve_forever, daemon=True).start()
         before = sorted(os.walk(self.root + "/userdata/roms"))
-        self.sync()
+        self.assertEqual(self.brick("print(offer)"), "[]")
+        self.look()
         h.shutdown(); h.server_close()
         self.assertEqual(sorted(os.walk(self.root + "/userdata/roms")), before)
 
     def test_off_without_a_card_file(self):
         os.remove(self.root + "/userdata/system/gamebrick-library.txt")
-        self.sync(4)
+        self.look(4)
+
+
+def png(n): return b"\x89PNG\r\n\x1a\n" + bytes([n]) * 400
+
+
+class Page(Games):
+    """The web page that adds games, with made-up public lists."""
+    MARIO, PUZZLE = b"M" * 4096, b"Z" * 2048
+    MARIO_CRC = f"{zlib.crc32(MARIO):08x}"
+
+    def setUp(self):
+        test = self
+        self.web = {}
+        lib, repo = "Nintendo - Super Nintendo Entertainment System", "Nintendo_-_Super_Nintendo_Entertainment_System"
+        def rows(kind, *games): self.web[f"/lists/{kind}/{lib}.dat"] = ("clrmamepro (\n\tname \"x\"\n\tversion 1\n)\n" + "".join(
+            f'\ngame (\n\t{"name" if kind == "no-intro" else "comment"} "{n}"\n{x}\trom ( crc {c} )\n)\n' for n, c, x in games)).encode()
+        a, b, c = "Super Mario World (USA)", "Puzzle & Co (Europe)", "Mega Man X2 (USA)"
+        for k in ("maxusers", "developer", "publisher", "esrb"):
+            rows(k)
+        rows("no-intro", (a, self.MARIO_CRC, ""), (b, "11111111", ""), (c, "22222222", ""))
+        rows("genre", (a, self.MARIO_CRC, '\tgenre "Platform"\n'), (b, "11111111", '\tgenre "Puzzle"\n'))
+        rows("maxusers", (b, "11111111", "\tusers 2\n"))
+        rows("releaseyear", (a, self.MARIO_CRC, '\treleaseyear "1991"\n'))
+        self.web[f"/pics/{repo}/master/Named_Snaps/{a}.png"] = png(1)
+        self.web[f"/pics/{repo}/master/Named_Boxarts/{a}.png"] = b"Other name.png"
+        self.web[f"/pics/{repo}/master/Named_Boxarts/Other name.png"] = png(2)
+        self.web[f"/pics/{repo}/master/Named_Snaps/Puzzle _ Co (Europe).png"] = png(3)
+
+        class Web(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a): pass
+            def do_GET(self):
+                d = test.web.get(urllib.parse.unquote(self.path))
+                self.send_response(200 if d else 404); self.end_headers(); self.wfile.write(d or b"")
+        w = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Web)
+        threading.Thread(target=w.serve_forever, daemon=True).start()
+        self.addCleanup(w.server_close); self.addCleanup(w.shutdown)
+        self.more = {"LISTS": f"http://127.0.0.1:{w.server_port}/lists", "PICTURES": f"http://127.0.0.1:{w.server_port}/pics", "SETTLE": "60"}
+        super().setUp()
+        self.cookie = None
+        self.password = get(self.t + "/config/page-password.txt").decode().strip()
+
+    def page(self, method, path, body=b"", expect=200, header=True, **q):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=20)
+        h = {"X-GB-Page": "1"} if header else {}
+        if self.cookie:
+            h["Cookie"] = self.cookie
+        c.request(method, "/page" + path + "?" + urllib.parse.urlencode(q), body or None, h)
+        r = c.getresponse()
+        data = r.read()
+        self.assertEqual(r.status, expect, data)
+        if r.getheader("Set-Cookie"):
+            self.assertIn("HttpOnly; SameSite=Strict", r.getheader("Set-Cookie"))
+            self.cookie = r.getheader("Set-Cookie").split(";")[0]
+        c.close()
+        return json.loads(data) if data[:1] == b"{" else data
+
+    def login(self): self.page("POST", "/login", self.password.encode())
+    def names(self): return {n.findtext("path"): n for n in ET.parse(self.lib + "/roms/snes/gamelist.xml").getroot()}
+
+    def test_nothing_without_the_password(self):
+        self.page("POST", "/login", b"wrong-password", 401)
+        for cookie in (None, "gamebrick=" + "0" * 64, "gamebrick=\u00e9", "gamebrick"):
+            self.cookie = cookie and cookie.encode("latin-1").decode("latin-1")
+            for m, p in ("GET", "/waiting"), ("GET", "/doubles"), ("GET", "/art"), ("POST", "/load"), ("POST", "/save"), ("POST", "/remove"), ("POST", "/add"):
+                self.page(m, p, expect=401)
+        self.login()
+        self.page("GET", "/waiting")
+        self.page("POST", "/load", self.MARIO, 403, header=False, name="a.sfc")
+        self.page("GET", "/add", expect=404)
+        self.assertEqual(self.ask("/")[0], 200)
+
+    def test_known_game_is_filled_in_and_shared_at_once(self):
+        self.login()
+        g = self.page("POST", "/load", self.MARIO, name="smw hack name.sfc")
+        self.assertEqual([g[k] for k in ("match", "title", "genre", "players", "year", "system", "image", "thumb")],
+                         ["exact", "Super Mario World", "Platform", "1-2", "1991", "snes", True, True])
+        self.assertIn("Yoshi", g["desc"])
+        self.assertEqual(self.page("GET", "/art", id=g["id"], kind="thumb"), png(2))
+        self.assertEqual(self.page("GET", "/doubles")["doubles"], {g["id"]: "Mario.sfc"})
+        g.update(title="Mario & <Luigi>", desc="Fun\x01 é", players="1", system="ports", file="../evil.sh")
+        self.page("POST", "/save", json.dumps(g).encode())
+        self.page("POST", "/add", id=g["id"])
+        n = self.names()
+        self.assertEqual(n["./Mario.sfc"].findtext("playcount"), "77")
+        n = n["./smw hack name.sfc"]
+        self.assertEqual([n.findtext(k) for k in ("name", "desc", "players", "releasedate", "thumbnail")],
+                         ["Mario & <Luigi>", "Fun é", "1", "19910101T000000", "./images/smw hack name-thumb.png"])
+        self.assertTrue(os.path.exists(self.lib + "/roms/snes/gamelist.xml.before-import.bak"))
+        self.assertEqual(self.page("GET", "/waiting"), {"games": []})
+        # The other files are too fresh to share; this one is known to be complete
+        self.assertEqual(self.brick("print(sorted(g))\nL.grab(s, g['smw hack name.sfc'])"), "['smw hack name.sfc']")
+        self.assertEqual(get(self.on("snes/smw hack name.sfc")), self.MARIO)
+        self.assertEqual(get(self.on("snes/images/smw hack name-thumb.png")), png(2))
+
+    def test_zip_header_name_and_guess(self):
+        self.login()
+        z = io.BytesIO()
+        with zipfile.ZipFile(z, "w") as f:
+            f.writestr("readme.txt", "hi"); f.writestr("in/x.smc", b"\0" * 512 + self.MARIO)
+        g = self.page("POST", "/load", z.getvalue(), name="anything.zip")
+        self.assertEqual((g["match"], g["title"], g["file"]), ("exact", "Super Mario World", "anything.zip"))
+        g = self.page("POST", "/load", self.PUZZLE, name="puzzle and co.sfc")
+        self.assertEqual([g[k] for k in ("match", "title", "genre", "players", "image", "thumb")], ["name", "Puzzle & Co", "Puzzle-Game", "1-2", True, False])
+        self.assertEqual(self.page("POST", "/load", self.PUZZLE, name="mega man x2 rockman.sfc")["match"], "guess")
+        g = self.page("POST", "/load", self.PUZZLE, name="mega man x3.sfc")
+        self.assertEqual((g["match"], g["title"]), ("none", "mega man x3"))
+        self.assertEqual(len(self.page("GET", "/waiting")["games"]), 4)
+
+    def test_n64_byte_orders(self):
+        sys.path.insert(0, os.path.dirname(SERVER)); sys.dont_write_bytecode = True
+        import importer
+        good = bytes([0x80, 0x37, 0x12, 0x40]) + os.urandom(4092)
+        swapped = b"".join(good[i + 1:i + 2] + good[i:i + 1] for i in range(0, 4096, 2))
+        little = b"".join(good[i:i + 4][::-1] for i in range(0, 4096, 4))
+        for d in (good, swapped, little):
+            self.assertIn(f"{zlib.crc32(good):08X}", importer.crcs(d, "n64"))
+
+    def test_refuses_what_it_should(self):
+        self.login()
+        z = io.BytesIO()
+        with zipfile.ZipFile(z, "w") as f:
+            f.writestr("a.sfc", self.MARIO); f.writestr("b.sfc", self.MARIO)
+        for name, data, why in (("a.sh", b"x" * 2000, "kind of file"), ("a.sfc", b"x", "too small"), ("a.7z", b"x" * 2000, "7z"),
+                                ("a.zip", b"x" * 2000, "damaged"), ("a.zip", z.getvalue(), "2 games")):
+            self.assertIn(why, self.page("POST", "/load", data, 400, name=name)["error"])
+        self.assertEqual(os.listdir(self.t + "/config/waiting"), [])
+        for id in ("../lists", "", "0" * 32):
+            self.page("POST", "/add", expect=400, id=id)
+            self.page("POST", "/remove", expect=400, id=id)
+        g = self.page("POST", "/load", self.MARIO, name="Mario.sfc")
+        self.assertIn("different file", self.page("POST", "/add", expect=400, id=g["id"])["error"])
+        self.assertEqual(get(self.lib + "/roms/snes/Mario.sfc"), b"mario" * 1000)
+        self.page("POST", "/remove", id=g["id"])
+        g = self.page("POST", "/load", self.MARIO, name="../../../config/..\\.x.sfc")
+        self.page("POST", "/add", id=g["id"])
+        self.assertIn("x.sfc", os.listdir(self.lib + "/roms/snes"))
+        put(self.lib + "/roms/snes/gamelist.xml", "<gameList><broken")
+        g = self.page("POST", "/load", self.MARIO, name="new.sfc")
+        self.assertIn("can't be read", self.page("POST", "/add", expect=400, id=g["id"])["error"])
+        self.assertEqual(get(self.lib + "/roms/snes/gamelist.xml"), b"<gameList><broken")
+
+    def test_offline_says_so(self):
+        self.login()
+        self.web.clear()
+        self.assertIn("internet", self.page("POST", "/load", self.MARIO, 400, name="a.sfc")["error"])
+
+
+# Page borrows the set-up of Games, not its tests
+for name in [n for n in dir(Games) if n.startswith("test_") and n not in vars(Page)]:
+    setattr(Page, name, None)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<gameList>
+	<game>
+		<path>./Get games.sh</path>
+		<name>Get games</name>
+		<desc>See which games are waiting at home, and pick the ones you want on this Brick. Needs Wi-Fi.</desc>
+		<image>./images/get-games-image.png</image>
+		<thumbnail>./images/get-games-thumb.png</thumbnail>
+	</game>
+</gameList>

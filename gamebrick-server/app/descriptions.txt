@@ -1,0 +1,186 @@
+# Super Nintendo descriptions: name in the public list|title|shelf|players|description
+# Title, shelf and players may be empty, and then come from the public lists.
+Aaahh!!! Real Monsters||||Ickis, Oblina and Krumm must scare people to pass their monster exams. Switch between all three.
+ACME Animation Factory||||Make your own cartoons with Looney Tunes characters. Draw, add music and press play.
+ActRaiser||||Build towns and keep your people safe, then jump into action levels to clear out monsters.
+Addams Family, The||||Gomez explores a huge spooky house full of secret rooms to find his missing family.
+Aero the Acro-Bat||||A circus bat flips, drills through the air and flies out of cannons to save his show.
+Aero the Acro-Bat 2||||Aero is back with new flips, a snowboard ride and a castle full of traps.
+Aerobiz||||Run your own airline. Pick routes, buy planes and link up cities around the world.
+Aerobiz Supersonic||||Build the world's best airline by choosing planes and routes in different times.
+Aladdin|Aladdin|Platform|1|Leap across rooftops, escape the Cave of Wonders and ride the magic carpet in this story from the film.
+Animaniacs||||Yakko, Wakko and Dot run wild around the movie studio, picking up pages of a stolen script.
+Barkley Shut Up and Jam!||||Two-on-two street basketball with big dunks on outdoor courts.
+Beauty and the Beast||||Play as the Beast and explore his castle as you try to win Belle's heart before the last petal falls.
+Bonkers||||Bonkers the bobcat cop dashes around Hollywood to find stolen treasures.
+Boogerman - A Pick and Flick Adventure||||A very silly superhero uses gross-out powers to clean up a stinky world.
+Brain Lord||||Swords, monsters and lots of brain teasers. Work out each room to open the way ahead.
+Breath of Fire||||Ryu can turn into a dragon! Gather friends with special skills and stop an evil empire.
+Breath of Fire II||||Build your own town, fuse friends into new forms and find Ryu's missing family. Lots to read.
+Bubsy in Claws Encounters of the Furred Kind||||A wisecracking bobcat runs, glides and collects yarn balls stolen by aliens.
+Bugs Bunny - Rabbit Rampage||||Bugs Bunny walks through his famous cartoons, playing tricks on everyone who chases him.
+Bust-A-Move||||Aim and pop! Match three bubbles of the same color before they reach the bottom.
+Cal Ripken Jr. Baseball||||Play ball with the Iron Man of baseball. Choose a team and swing for the fence.
+Cannondale Cup||||Race mountain bikes down bumpy trails and stay on your wheels.
+Chrono Trigger||||Crono and his friends travel through time, from dinosaurs to the far future, to save the world. Lots to read.
+Claymates||||A ball of clay turns into a mouse, a cat, a duck and more. Each animal has its own special move.
+Congo's Caper||||A little monkey boy runs, jumps and swings a club to rescue his friend.
+Daffy Duck - The Marvin Missions||||Daffy blasts off to stop Marvin the Martian with a set of very silly space gadgets.
+Demon's Crest||||Play as Firebrand the gargoyle, who can glide, cling to walls and change form. This one is hard.
+Donkey Kong Country|Donkey Kong Country|Platform|1-2|Help Donkey Kong and Diddy get their stolen bananas back. Swing on vines, ride a rhino and race in mine carts.
+Donkey Kong Country 2 - Diddy's Kong Quest|Donkey Kong Country 2|Platform|1-2|Diddy and Dixie set out to rescue Donkey Kong from pirate Kremlings. Dixie can spin her hair to float.
+Donkey Kong Country 3 - Dixie Kong's Double Trouble!|Donkey Kong Country 3|Platform|1-2|Dixie and her big baby cousin Kiddy explore lakes, mills and snowy peaks to find their missing family.
+Donkey Kong Country Competition Cartridge||||A timed version of the jungle adventure. Score as many points as you can before the clock runs out.
+Dr. Mario||||Match pills to viruses of the same color and wipe them all out.
+EarthBound|EarthBound|Role Playing Game|1|Ness and his friends cross a funny, strange version of America to stop an alien. Lots to read.
+Earthworm Jim||||A worm in a super suit uses his own head as a whip. Very silly, with some shooting.
+Earthworm Jim 2||||More silly worm adventures. Bounce puppies to safety and race through strange worlds.
+Exhaust Heat||||Race in the top league of motor sport. Win prize money and buy better parts.
+F-Zero|F-Zero|Racing|1|Super-fast hover cars race on tracks high above the city. Watch your energy and save your boost.
+FIFA International Soccer||||Choose a country and play soccer from a slanted view of the field.
+FIFA Soccer 96||||Play for clubs or countries, pass the ball around and score great goals.
+Final Fantasy - Mystic Quest||||A simpler quest that's good for beginners. Explore, solve puzzles and battle monsters to save four crystals.
+Final Fantasy II||||A dark knight changes his ways and gathers friends to save the world. Lots to read.
+Final Fantasy III||||A big story with a huge cast of heroes. Take turns in battle and learn magic. Lots to read.
+Flintstones, The||||Yabba dabba doo! Run and jump through the town of Bedrock as Fred.
+Flintstones, The - The Treasure of Sierra Madrock||||Fred and Barney roll the dice, hop along the map and hunt for treasure before their rivals do.
+Goof Troop||||Goofy and Max work together to rescue Pete and PJ from pirates. Push blocks, use tools and solve puzzles.
+Great Circus Mystery Starring Mickey & Minnie, The||||Everyone at the circus has vanished! Mickey and Minnie change outfits to use new tricks and find their friends.
+Hal's Hole in One Golf||||Choose your club, watch the wind and sink the putt. Take turns with friends.
+Harley's Humongous Adventure||||Harley has shrunk himself! Cross his giant-sized house and find the parts to grow back.
+Harvest Moon|Harvest Moon|Role Playing Game, Simulation|1|Bring an old farm back to life. Grow crops, care for animals and make friends in town.
+Home Alone||||Collect the family's things and get them safely to the basement before the Wet Bandits catch you.
+Hook||||Fly through Never Land as Peter Pan. Fill up on pixie dust and face Captain Hook.
+Illusion of Gaia||||Will and his friends visit wonders of the ancient world and solve the mystery of a comet.
+International Superstar Soccer Deluxe|Superstar Soccer Deluxe|Sports||Pick a national team and play quick matches or a full cup. Pass, dribble and shoot for the top corner.
+Jetsons, The - Invasion of the Planet Pirates||||George Jetson uses a suction gadget to cling to walls and stop space pirates.
+Jimmy Connors Pro Tennis Tour||||Step on court, serve hard and rally your way up the rankings.
+Joe & Mac||||Two cavemen chase after their friends in a land of dinosaurs, with clubs, wheels and bones.
+Joe & Mac 2 - Lost in the Tropics||||The cavemen are back! Ride baby dinosaurs and visit your village between levels.
+Jungle Book, The||||Swing on vines and hop through the jungle as Mowgli, meeting friends from the film along the way.
+Kawasaki Superbike Challenge||||Race fast motorbikes on real-life tracks. Lean into corners and brake in time.
+Ken Griffey Jr. Presents Major League Baseball|Ken Griffey Jr. Baseball|Sports|1-2|Bright, friendly baseball. Play one game, a full season or a home run contest.
+Kirby Super Star|Kirby Super Star|Platform|1-2|Lots of small Kirby games in one. Copy enemy powers, then turn them into a helper that a friend can play.
+Kirby's Avalanche|Kirby's Avalanche|Puzzle-Game|1-2|Match four blobs of the same color to make them pop. Set off chains to drop boulders on the other side.
+Kirby's Dream Course|Kirby's Dream Course|Sports|1-2|Mini golf where Kirby is the ball. Bounce into enemies to clear the course and borrow their powers.
+Kirby's Dream Land 3|Kirby's Dream Land 3|Platform|1-2|A gentle adventure that looks hand-drawn. Team up with animal friends and mix their moves with Kirby's powers.
+Krusty's Super Fun House||||Help Krusty the Clown move blocks and pipes to lead the mice into traps.
+Lamborghini - American Challenge||||Race across America in a Lamborghini and win enough to move up to tougher races.
+Legend of Zelda, The - A Link to the Past|Zelda: A Link to the Past|Action, Adventure|1|Link sets out on a stormy night to save Princess Zelda. Explore dungeons, solve puzzles and visit two worlds.
+Lemmings||||Lemmings walk straight into trouble! Give them jobs like digger and builder to guide them home.
+Lemmings 2 - The Tribes||||Twelve tribes of lemmings need your help, and each has its own set of clever skills.
+Lion King, The||||Play as young Simba, then as a grown-up lion. Pounce, roar and roll through scenes from the film.
+Looney Tunes B-Ball|Looney Tunes B-Ball|Sports|1-4|Two-on-two basketball with Bugs, Daffy, Taz and friends, full of silly tricks and wild shots.
+Lost Vikings 2||||The Vikings are lost in time again, with new gadgets and two new friends to help.
+Lost Vikings, The||||Three Vikings, three talents. Switch between them and work as a team to get everyone to the exit.
+Lufia & the Fortress of Doom||||A hero and his friends must stop four powerful Sinistrals. Explore, battle and follow the story.
+Lufia II - Rise of the Sinistrals||||Explore dungeons packed with clever puzzles, and raise monsters to fight beside you.
+Madden NFL 95||||Call your plays, throw long passes and run for a touchdown.
+Madden NFL 96||||Pick a team, choose your plays and march down the field to score.
+Magical Quest Starring Mickey Mouse, The|Mickey's Magical Quest|Platform|1|Mickey goes looking for Pluto. Change outfits to put out fires, climb walls and cast magic.
+Mario Is Missing!||||Luigi visits real cities around the world, finds lost landmarks and looks for Mario.
+Mario Paint||||Draw pictures, make little cartoons, write songs and swat flies. It was made to be used with a mouse.
+Mario's Time Machine||||Mario travels through time to return treasures to famous people from history.
+Maui Mallard in Cold Shadow||||Donald Duck plays a detective who can turn into a ninja. Search a spooky island for a missing idol.
+Mega Man 7||||Mega Man and his robot dog Rush take on Dr. Wily again. Pick a boss, win its power and use it on the next.
+Mega Man Soccer||||Mega Man and his robot rivals swap battles for soccer, and each one has a special power shot.
+Mega Man X||||Dash, climb walls and blast robots as X. Beat each boss to borrow its special power for the next one.
+Mega Man X2||||X is back to stop a new team of robot bosses. Search every level for hidden armor parts.
+Mega Man X3||||Play as X, and call on Zero when things get tough. Look for ride armor and secret upgrades.
+Mickey Mania||||Mickey visits his own classic cartoons, starting with black-and-white Steamboat Willie.
+Mickey to Donald - Magical Adventure 3||||Mickey and Donald team up and swap costumes to get past every trap.
+Micro Machines|Micro Machines|Racing||Race tiny cars around breakfast tables, desks and pool tables, seen from above.
+MLBPA Baseball||||Play a quick game or a whole season of baseball with real players.
+Mr. Nutz||||A red squirrel swings his tail and throws nuts on his way to stop a yeti from freezing the world.
+NBA Hang Time||||Two-on-two basketball with huge dunks and alley-oops. Create your own player too.
+NBA Jam||||Two-on-two basketball with giant dunks. Make three shots in a row and you're on fire.
+NBA Jam - Tournament Edition|NBA Jam Tournament Edition|Sports|1-4|Fast two-on-two basketball with giant dunks. Make three shots in a row and you're on fire.
+NBA Live 95||||Five-on-five basketball with real teams. Play one game or a whole season.
+NBA Live 96||||Pick a real team, run plays and shoot for the title in full-court basketball.
+NHL '94|NHL 94|Sports||Fast ice hockey with simple controls. Pass, check and beat the goalie with a quick one-timer.
+NHL 95||||Fast ice hockey with real teams. Pass, shoot and play a whole season.
+NHL Stanley Cup||||Skate, pass and shoot your way to hockey's biggest prize.
+Nickelodeon GUTS||||Climb, swing and race through events from the TV show, by yourself or against a friend.
+Out of This World||||A scientist lands on an alien world. Watch, think and time each move. This one is tricky.
+Pac-Attack||||Ghosts and blocks fall from the top. Line them up so Pac-Man can gobble the ghosts.
+Pac-In-Time||||Pac-Man swings on ropes, spits fireballs and swims through big levels to get back home.
+Pac-Man 2 - The New Adventures||||Pac-Man does what he likes! Point at things and use a slingshot to help him through his day.
+Paladin's Quest||||Explore a strange, colorful world and learn magic from its spirits. Lots to read.
+Pieces||||Jigsaw puzzles with a twist. Fit your pieces faster than your rival to send them trouble.
+Pilotwings||||Learn to fly! Try a biplane, a hang glider, a parachute and even a jet pack, and earn points for smooth landings.
+Pinocchio||||Follow Pinocchio's story from the puppet show to the belly of a whale, with lots of different things to do.
+Plok||||Plok can throw his own arms and legs! Bounce through his island to get his flags back.
+Pocky & Rocky||||A shrine girl and a raccoon dog team up to calm down naughty goblins.
+Pocky & Rocky 2||||Pocky is back with new helpers, and together they set out to save a princess.
+Populous||||Raise and lower the land to help your people build homes and grow strong.
+Porky Pig's Haunted Holiday||||Porky Pig hops through his own strange dreams, from a haunted wood to the deep sea.
+Prehistorik Man||||Sam the caveman hunts for food for his hungry village, with hang gliders and pogo sticks to try.
+Radical Rex||||A skateboarding dinosaur breathes fire and rolls through a land full of danger.
+Ren & Stimpy Show, The - Veediots!||||Ren and Stimpy stumble through strange levels based on their cartoon.
+Road Runner's Death Valley Rally||||Beep beep! Race through the desert at top speed and stay ahead of Wile E. Coyote's gadgets.
+Rock n' Roll Racing||||Loud, bouncy racing on alien planets, seen from above. Win money to upgrade your car.
+Scooby-Doo Mystery||||Shaggy and Scooby look for clues, set traps and find out who is behind the mask.
+Secret of Evermore||||A boy and his shape-changing dog are stuck in a strange land. Mix potions and find a way home.
+Secret of Mana||||A boy, a girl and a sprite set out with a magic sword. Friends can join in and play together.
+SimAnt - The Electronic Ant Colony||||Be an ant! Dig a nest, find food and help your colony take over the back yard.
+SimCity|SimCity|Simulation|1|Build your own city with homes, shops and roads, and keep everyone happy as it grows.
+SimEarth - The Living Planet||||Shape a whole planet and watch life grow, from tiny sea creatures to cities.
+Smurfs, The||||Hop through the forest as different Smurfs to rescue friends caught by Gargamel.
+Soul Blazer||||Clear out monster lairs to bring a whole world of people, animals and plants back.
+Spanky's Quest||||A monkey bounces a ball until it bursts into fruit and sports balls that stop his enemies.
+Speedy Gonzales - Los Gatos Bandidos||||The fastest mouse in Mexico zooms through loops and springs to rescue his mouse friends.
+Star Fox||||Fly with Fox, Falco, Peppy and Slippy through space and over planets to stop the evil Andross.
+Street Racer||||Funny characters race and bump each other. Four people can play at the same time.
+Stunt Race FX||||Cars with big googly eyes race over ramps, hills and beaches. Try the stunt tracks too.
+Super Adventure Island||||Master Higgins skates, jumps and throws his way past snails and frogs to save his friend Tina.
+Super Adventure Island II||||Explore a chain of islands, find new armor and tools, and open the way to new places.
+Super Baseball Simulator 1.000||||Baseball with super powers! Throw impossible pitches and hit balls that explode off the bat.
+Super Bases Loaded||||Pick a team, step up to the plate and play a full game of baseball.
+Super Batter Up||||Bright baseball with real players. Pitch, bat and run your way to a win.
+Super Bomberman||||Drop bombs, clear blocks and grab power-ups. Up to four friends can battle in one maze.
+Super Bomberman 2|Super Bomberman 2|Action, Puzzle-Game|1-4|Drop cartoon bombs to clear a path through the maze. Battle mode is a party favorite.
+Super Bomberman 3||||Ride kangaroo-like Louies and drop bombs in bright mazes. Battle mode is great with friends.
+Super Bowling||||Line up your shot, set the spin and go for a strike. Take turns with friends.
+Super Castlevania IV||||Swing your whip through a haunted castle full of bats and skeletons on your way to Dracula. A bit spooky.
+Super Ghouls'n Ghosts||||A brave knight double jumps past zombies and ghosts. This one is really hard!
+Super Mario All-Stars|Super Mario All-Stars|Platform|1-2|Four classic Mario adventures in one, with brighter pictures and sound. Run, jump and stomp your way to Bowser.
+Super Mario Kart|Super Mario Kart|Racing|1-2|The first Mario Kart. Drift around bends, throw shells and drop banana peels, or battle a friend.
+Super Mario RPG - Legend of the Seven Stars|Super Mario RPG|Role Playing Game|1|Mario joins Bowser, Peach and new friends to fix the Star Road. Press at the right moment to hit harder.
+Super Mario World|Super Mario World|Platform|1-2|Mario and Luigi explore Dinosaur Land with Yoshi. Grab a cape, fly through the sky and hunt for secret exits.
+Super Mario World 2 - Yoshi's Island|Yoshi's Island|Platform|1|Carry Baby Mario across a crayon-colored island. Yoshi can gobble up enemies, throw eggs and flutter over gaps.
+Super Metroid||||Samus explores a huge underground planet, finding new gear that opens new paths. Dark and a little spooky.
+Super Off Road|Super Off Road|Racing|1-2|Race little trucks around bumpy dirt tracks that fit on one screen. Win money to upgrade your truck.
+Super Off Road - The Baja||||Drive a truck across the wide desert, dodging rocks, bumps and other racers.
+Super Play Action Football||||Play football at high school, college or pro level.
+Super Puyo Puyo||||Match four blobs of the same color to make them pop, and set off chains to bury your rival.
+Super Soccer||||Early soccer fun with a view from behind your team. Choose a country and play for the cup.
+Super Tennis|Super Tennis|Sports|1-2|Pick a player and a court, then serve, lob and smash. Easy to start and fun with two.
+Super Troll Islands||||Walk around each island to bring the color back, and keep clear of the grumpy creatures.
+Sylvester and Tweety||||Help Sylvester sneak, climb and dress up in his never-ending chase after Tweety.
+Taz-Mania||||Spin and run down the road as Taz, and grab every bird you can before time runs out.
+Tecmo Super Bowl||||Easy-to-play football with real teams. Pick a play, break tackles and score.
+Teenage Mutant Ninja Turtles IV - Turtles in Time||||Pick your favorite turtle and team up with a friend to chase Shredder through time.
+Tetris & Dr. Mario|Tetris & Dr. Mario|Puzzle-Game|1-2|Two puzzle classics together. Clear lines of falling blocks, or match pills to wipe out the viruses.
+Tetris 2||||Drop blocks to match three of the same color and clear the board.
+Tetris Attack|Tetris Attack|Puzzle-Game|1-2|Swap colored blocks to line up three or more. Build chains to bury your rival, with Yoshi and friends.
+Tiny Toon Adventures - Buster Busts Loose!||||Buster Bunny dashes through a string of silly TV show worlds, with bonus games in between.
+Tiny Toon Adventures - Wacky Sports Challenge|Tiny Toon Wacky Sports|Sports|1-4|Buster, Babs and friends compete in a set of quick, goofy sports events.
+Tom and Jerry||||Play as Jerry the mouse. Throw marbles, dodge traps and get away from Tom.
+Tony Meola's Sidekicks Soccer||||Pick a team and keep the ball at your feet as you run at goal.
+Top Gear||||Two cars race on one screen around the world. Save your nitro for the straights.
+Top Gear 2||||Win races around the world and spend your prize money on a better car.
+Top Gear 3000||||Race across the galaxy in the far future and upgrade your car with wild gadgets.
+Toy Story||||Woody runs, swings his pull-string and even drives RC in levels taken straight from the film.
+Troddlers||||Lead little creatures to the exit by making and removing blocks in their path.
+Uniracers|Uniracers|Racing|1-2|Race unicycles over loops and twists. Land tricks in the air to go even faster.
+Wario's Woods||||Play as Toad and stack bombs next to matching monsters to clear the woods.
+Where in the World Is Carmen Sandiego||||Follow clues around the world to catch Carmen's gang, and learn about places as you go.
+Where in Time Is Carmen Sandiego||||Chase Carmen's gang through history. Follow the clues and find out who did it.
+Winter Olympic Games - Lillehammer '94||||Ski, skate, sled and jump for gold in a set of winter events.
+Wizard of Oz, The||||Follow the yellow brick road as Dorothy, with help from Scarecrow, Tin Man and Lion.
+Yogi Bear's Cartoon Capers||||Yogi Bear hops and climbs his way to Jellystone Park, eating picnic snacks on the way.
+Yoshi's Cookie||||Slide rows of cookies until a whole line matches. Simple to learn, and it gets faster and faster.
+Yoshi's Safari||||Ride on Yoshi and aim at Bowser's troops as you travel through Jewelry Land.
+Zero the Kamikaze Squirrel||||Zero the ninja squirrel swoops and dives through the woods to save them from a lumber boss.
+Zool - Ninja of the 'Nth' Dimension||||A ninja from another dimension races through worlds of sweets, music and toys.
+Zoop||||Shapes slide in from every side. Match their colors and clear them before they reach the middle.

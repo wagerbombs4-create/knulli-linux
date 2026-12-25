@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- "Get games" is a screen to open, not a game to play. -->
+<theme>
+  <formatVersion>7</formatVersion>
+  <view name="grid">
+    <text name="played" extra="true"><text>Pick new games from home</text></text>
+    <text name="playLabel" extra="true"><text>Open</text></text>
+  </view>
+</theme>

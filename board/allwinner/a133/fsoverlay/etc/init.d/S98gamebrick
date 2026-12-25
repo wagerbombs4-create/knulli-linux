@@ -1,5 +1,5 @@
 #!/bin/bash
-# Looks for new games and gameBrick updates in the background while the Brick is on Wi-Fi.
+# Looks for games to pick and for gameBrick updates in the background while the Brick is on Wi-Fi.
 PIDFILE=/var/run/gamebrick-sync.pid
 LOG=/userdata/system/logs/gamebrick-sync.log
 
