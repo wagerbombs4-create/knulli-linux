@@ -6,7 +6,7 @@
 
 KNULLI_SYSTEM_SOURCE=
 
-KNULLI_SYSTEM_VERSION = gameBrick-1.0.0
+KNULLI_SYSTEM_VERSION = gameBrick-1.1.0
 KNULLI_SYSTEM_DATE_TIME = $(shell date "+%Y/%m/%d %H:%M")
 KNULLI_SYSTEM_DATE = $(shell date "+%Y/%m/%d")
 KNULLI_SYSTEM_DEPENDENCIES = tzdata
