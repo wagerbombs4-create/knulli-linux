@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<gameList>
+	<game>
+		<path>./Switchfin.sh</path>
+		<name>Switchfin</name>
+		<desc>Watch movies and shows from your home Jellyfin server. Needs Wi-Fi.</desc>
+		<image>./images/Switchfin-image.png</image>
+		<thumbnail>./images/Switchfin-thumb.png</thumbnail>
+	</game>
+</gameList>

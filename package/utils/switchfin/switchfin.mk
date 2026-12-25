@@ -49,6 +49,10 @@ define SWITCHFIN_INSTALL_TARGET_CMDS
 		$(TARGET_DIR)/usr/share/switchfin/resources/cacert.pem
 	$(INSTALL) -D -m 0755 $(SWITCHFIN_PKGDIR)/Switchfin.sh \
 		$(TARGET_DIR)/usr/share/knulli/datainit/roms/ports/Switchfin.sh
+	$(INSTALL) -D -m 0644 $(SWITCHFIN_PKGDIR)/gamelist.xml \
+		$(TARGET_DIR)/usr/share/knulli/datainit/roms/ports/gamelist.xml
+	$(INSTALL) -D -m 0644 -t $(TARGET_DIR)/usr/share/knulli/datainit/roms/ports/images \
+		$(SWITCHFIN_PKGDIR)/Switchfin-image.png $(SWITCHFIN_PKGDIR)/Switchfin-thumb.png
 endef
 
 $(eval $(cmake-package))
