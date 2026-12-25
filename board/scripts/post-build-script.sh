@@ -228,6 +228,11 @@ if ! [[ -z "${SYSTEM_GETTY_PORT}" ]]; then
         ${TARGET_DIR}/etc/inittab
 fi
 
+# gameBrick
+# The updater only knows stock Knulli images and would replace gameBrick with one.
+# Without it the menu hides its update entries and never checks for updates.
+rm -f "${TARGET_DIR}/usr/bin/knulli-upgrade"
+
 # Knulli
 # Add OS name
 OS_RELEASE_PATH="${TARGET_DIR}/etc/os-release"

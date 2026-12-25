@@ -111,16 +111,16 @@ do
     #### boot.tar.gz ###############
     echo "creating images/${KNULLI_SUBTARGET}/boot.tar.gxz"
     mkdir -p "${KNULLI_BINARIES_DIR}/images/${KNULLI_SUBTARGET}" || exit 1
-    (cd "${KNULLI_BINARIES_DIR}/boot" && tar -cf - * | pigz -9 > "${KNULLI_BINARIES_DIR}/images/${KNULLI_SUBTARGET}/knulli-${KNULLI_LOWER_TARGET}-${KNULLI_SUBTARGET}-${SUFFIXVERSION}-${SUFFIXDATE}_boot.tar.gz") || exit 1
+    (cd "${KNULLI_BINARIES_DIR}/boot" && tar -cf - * | pigz -9 > "${KNULLI_BINARIES_DIR}/images/${KNULLI_SUBTARGET}/${SUFFIXVERSION}-${KNULLI_SUBTARGET}-${SUFFIXDATE}_boot.tar.gz") || exit 1
 
     # rename the squashfs : the .update is the version that will be renamed at boot to replace the old version
     mv "${KNULLI_BINARIES_DIR}/boot/boot/knulli.update" "${KNULLI_BINARIES_DIR}/boot/boot/knulli" || exit 1
 
     # create *.img
     if [ "${KNULLI_LOWER_TARGET}" = "${KNULLI_SUBTARGET}" ]; then
-        KNULLIIMG="${KNULLI_BINARIES_DIR}/images/${KNULLI_SUBTARGET}/knulli-${KNULLI_SUBTARGET}-${SUFFIXVERSION}-${SUFFIXDATE}.img"
+        KNULLIIMG="${KNULLI_BINARIES_DIR}/images/${KNULLI_SUBTARGET}/${SUFFIXVERSION}-${KNULLI_SUBTARGET}-${SUFFIXDATE}.img"
     else
-        KNULLIIMG="${KNULLI_BINARIES_DIR}/images/${KNULLI_SUBTARGET}/knulli-${KNULLI_LOWER_TARGET}-${KNULLI_SUBTARGET}-${SUFFIXVERSION}-${SUFFIXDATE}.img"
+        KNULLIIMG="${KNULLI_BINARIES_DIR}/images/${KNULLI_SUBTARGET}/${SUFFIXVERSION}-${KNULLI_SUBTARGET}-${SUFFIXDATE}.img"
     fi
     echo "creating images/${KNULLI_SUBTARGET}/"$(basename "${KNULLIIMG}")"..." >&2
     rm -rf "${GENIMAGE_TMP}" || exit 1
@@ -219,7 +219,7 @@ fi
 
 #### md5 and sha256 #######################
 # hash all files in parallel (several GB each), then collect the sums in order
-CKSFILES=("${KNULLI_BINARIES_DIR}/images/"*"/knulli-"*"_boot.tar.gz" "${KNULLI_BINARIES_DIR}/images/"*"/knulli-"*".img.gz")
+CKSFILES=("${KNULLI_BINARIES_DIR}/images/"*"/"*"_boot.tar.gz" "${KNULLI_BINARIES_DIR}/images/"*"/"*".img.gz")
 printf '%s\0' "${CKSFILES[@]}" | xargs -0 -n 1 -P "$(nproc)" sh -c 'md5sum "$1" | cut -d" " -f1 > "$1.md5" && sha256sum "$1" | cut -d" " -f1 > "$1.sha256"' sh || exit 1
 for FILE in "${CKSFILES[@]}"
 do
