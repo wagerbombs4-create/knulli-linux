@@ -228,6 +228,10 @@ if ! [[ -z "${SYSTEM_GETTY_PORT}" ]]; then
         ${TARGET_DIR}/etc/inittab
 fi
 
+# gameBrick
+# Never report to Knulli's statistics server, also on cards whose settings still ask for it.
+rm -f "${TARGET_DIR}/etc/init.d/S97stats" "${TARGET_DIR}/usr/bin/knulli-report-stats"
+
 # Knulli
 # Add OS name
 OS_RELEASE_PATH="${TARGET_DIR}/etc/os-release"
