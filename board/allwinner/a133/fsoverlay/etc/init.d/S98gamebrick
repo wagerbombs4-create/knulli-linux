@@ -1,0 +1,50 @@
+#!/bin/bash
+# Looks for new games and gameBrick updates in the background while the Brick is on Wi-Fi.
+PIDFILE=/var/run/gamebrick-sync.pid
+LOG=/userdata/system/logs/gamebrick-sync.log
+
+background() {
+    local child= games_at=0 update_at=0 games_wait=60 update_wait=60 now
+    trap '[ -n "$child" ] && kill "$child" 2>/dev/null && wait "$child"; exit 0' TERM
+    run() { nice -n 15 "$@" >> "$LOG" 2>&1 & child=$!; wait "$child"; }
+    sleep 30 & child=$!; wait "$child"
+    while :; do
+        read -r now _ < /proc/uptime; now=${now%.*}
+        if ip -4 route show default 2>/dev/null | grep -q '^default '; then
+            if [ -e /userdata/system/gamebrick-library.txt ] && [ "$now" -ge "$games_at" ]; then
+                # The PC is often off: ask less and less, then every half hour
+                if run gamebrick-library; then games_wait=1800; else games_wait=$((games_wait * 2)); fi
+                [ "$games_wait" -gt 1800 ] && games_wait=1800
+                games_at=$((now + games_wait))
+            fi
+            if [ "$(knulli-settings-get updates.enabled)" != "0" ] && [ "$now" -ge "$update_at" ]; then
+                # 0: ready for the next start. 2: up to date. Anything else: try again later
+                run gamebrick-update auto
+                case $? in
+                    0) update_wait=86400
+                       curl -s -m 5 -H 'Content-Type: text/plain' -d 'A gameBrick update is ready. Turn the Brick off and on to get it.' http://127.0.0.1:1234/notify ;;
+                    2) update_wait=21600 ;;
+                    *) update_wait=$((update_wait < 3600 ? update_wait * 2 : 3600)) ;;
+                esac
+                update_at=$((now + update_wait))
+            fi
+        fi
+        sleep 30 & child=$!; wait "$child"
+    done
+}
+
+case "$1" in
+    start)
+        mkdir -p "${LOG%/*}"
+        [ "$(stat -c %s "$LOG" 2>/dev/null || echo 0)" -gt 200000 ] && rm -f "$LOG"
+        background & echo $! > "$PIDFILE"
+        ;;
+    stop)
+        # Must finish before shutdown goes on, so that /boot is read-only again
+        PID=$(cat "$PIDFILE" 2>/dev/null) || exit 0
+        kill "$PID" 2>/dev/null
+        for _ in $(seq 150); do kill -0 "$PID" 2>/dev/null || break; sleep 0.2; done
+        rm -f "$PIDFILE"
+        ;;
+esac
+exit 0

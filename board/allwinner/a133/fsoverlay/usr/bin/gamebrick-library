@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Fetches new games from the gameBrick home server.
+
+It only ever adds games, or replaces a game it added itself when the server has
+a newer copy. It never deletes a game, never looks at saves, and leaves alone
+anything put on the card another way. A game deleted on this Brick stays deleted.
+
+Off unless /userdata/system/gamebrick-library.txt exists. The home server writes
+that file; it holds the server's address and a secret key. Copy it to each card.
+"""
+import fcntl, hashlib, hmac, json, os, re, shutil, subprocess, sys, time
+import urllib.error, urllib.request
+import xml.etree.ElementTree as ET
+
+ROOT = os.environ.get("GB_ROOT", "")          # only set by the tests
+DATA = ROOT + "/userdata"
+CONFIG = DATA + "/system/gamebrick-library.txt"
+CACHE = DATA + "/system/.cache/gamebrick-library"
+STATE = CACHE + "/installed.json"
+ES = os.environ.get("GB_ES", "http://127.0.0.1:1234")
+KEEP_FREE = 300 << 20
+# Things that run, or that the menu keeps for itself, are never accepted
+BAD_ENDS = (".sh", ".py", ".txt", ".xml", ".cfg", ".conf", ".keys", ".so", ".squashfs", ".pygame", ".bak", ".part", ".new")
+BAD_SYSTEMS = {"ports", "tools"}
+FIELDS = ("name", "desc", "genre", "players", "developer", "publisher", "releasedate")
+
+
+def game_running():
+    for pid in os.listdir("/proc"):
+        if pid.isdigit():
+            try:
+                with open(f"/proc/{pid}/cmdline", "rb") as f:
+                    if b"emulatorlauncher" in f.read():
+                        return True
+            except OSError:
+                pass
+    return False
+
+
+def good_name(name):
+    return (isinstance(name, str) and 0 < len(name.encode()) <= 200 and not name.startswith(".")
+            and not re.search(r'[/\\\x00-\x1f]', name) and not name.lower().endswith(BAD_ENDS))
+
+
+class Server:
+    def __init__(self):
+        conf = {}
+        with open(CONFIG, encoding="utf-8-sig") as f:
+            for line in f:
+                k, eq, v = line.strip().partition("=")
+                if eq:
+                    conf[k.strip()] = v.strip()
+        self.key = bytes.fromhex(conf["key"])
+        m = re.fullmatch(r"(https?://)([A-Za-z0-9.-]+)((?::\d+)?)/?", conf["server"])
+        if len(self.key) < 32 or not m:
+            raise ValueError("gamebrick-library.txt isn't right")
+        host = m[2]
+        if host.endswith(".local"):          # names the system itself can't look up
+            out = subprocess.run(["avahi-resolve", "-4", "-n", host], capture_output=True, text=True, timeout=10)
+            host = (out.stdout.split() + ["", ""])[1] or host
+        self.base = m[1] + host + m[3]
+
+    def sign(self, data):
+        return hmac.new(self.key, data, hashlib.sha256).hexdigest()
+
+    def open(self, path):
+        req = urllib.request.Request(self.base + path, headers={"X-GB-Proof": self.sign(b"GET " + path.encode())})
+        return urllib.request.urlopen(req, timeout=60)
+
+    def games(self):
+        with self.open("/v1/list") as r:
+            body = r.read(64 << 20)
+            if not hmac.compare_digest(r.headers.get("X-GB-Proof", ""), self.sign(body)):
+                raise ValueError("The list isn't from the right server")
+        return json.loads(body)["games"]
+
+    def fetch(self, f, dest):
+        """Download to the side, check it, then move it into place in one step."""
+        if shutil.disk_usage(DATA).free < f["size"] + KEEP_FREE:
+            raise OSError(28, "card full")
+        part = CACHE + "/incoming"
+        h, got = hashlib.sha256(), 0
+        with self.open("/v1/file/" + f["sha256"]) as r, open(part, "wb") as out:
+            while got <= f["size"]:
+                b = r.read(1 << 18)
+                if not b:
+                    break
+                out.write(b)
+                h.update(b)
+                got += len(b)
+            out.flush()
+            os.fsync(out.fileno())
+        if got != f["size"] or h.hexdigest() != f["sha256"]:
+            os.remove(part)
+            raise ValueError("damaged download")
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        os.replace(part, dest)
+
+
+def sha256_of(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+class Installed:
+    """What this program put on the card, so it only ever replaces its own files."""
+    def __init__(self):
+        try:
+            with open(STATE) as f:
+                self.d = json.load(f)
+        except (OSError, ValueError):
+            self.d = {}
+
+    def set(self, rel, sha):
+        self.d[rel] = sha
+        with open(STATE + ".new", "w") as f:
+            json.dump(self.d, f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(STATE + ".new", STATE)
+
+
+def bring(server, mine, f, rel):
+    """Put one file on the card if it belongs there. True if it is there afterwards, 'new' if it was just added."""
+    dest = f"{DATA}/roms/{rel}"
+    if os.path.lexists(dest):
+        if mine.d.get(rel) == f["sha256"]:
+            return True
+        here = sha256_of(dest)
+        if here == f["sha256"]:
+            mine.set(rel, here)
+            return True
+        if mine.d.get(rel) != here:
+            return True          # somebody else's file: leave it
+        server.fetch(f, dest)
+        mine.set(rel, f["sha256"])
+        return True
+    if rel in mine.d:
+        return False             # deleted on this Brick: stays deleted
+    server.fetch(f, dest)
+    mine.set(rel, f["sha256"])
+    return "new"
+
+
+# ---- the menu's own list of games ----
+def load_list(system):
+    path = f"{DATA}/roms/{system}/gamelist.xml"
+    if not os.path.exists(path) or os.path.getsize(path) == 0:
+        return ET.Element("gameList")
+    root = ET.parse(path).getroot()
+    if root.tag != "gameList":
+        raise ValueError("gamelist")
+    return root
+
+
+def entry_for(root, game):
+    """The list entry to add or complete, or None when the Brick already has a good one."""
+    path = "./" + game["file"]
+    old = next((n for n in root.findall("game") if n.findtext("path") == path), None)
+    pictures = {k: "./images/" + v["file"] for k, v in game["pictures"].items()
+                if os.path.exists(f"{DATA}/roms/{game['system']}/images/{v['file']}")}
+    if old is not None and (old.findtext("image") or not pictures.get("image")):
+        return None
+    new = ET.Element("game")
+    if old is not None:
+        new.extend(list(old))    # keeps favourites and play counts
+    for tag, text in {"path": path, **{k: game.get(k) for k in FIELDS}, **pictures}.items():
+        if text and not new.findtext(tag):
+            for empty in new.findall(tag):
+                new.remove(empty)
+            ET.SubElement(new, tag).text = str(text)
+    return new
+
+
+def post(path, body, kind):
+    req = urllib.request.Request(ES + path, data=body, headers={"Content-Type": kind}, method="POST")
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.status
+
+
+def tell_menu(system, entries):
+    """The running menu adds the games itself, so it can't write over our change later."""
+    part = ET.Element("gameList")
+    part.extend(entries)
+    try:
+        post(f"/addgames/{system}", ET.tostring(part, encoding="utf-8"), "application/xml")
+        return True
+    except OSError:
+        pass                     # refused, or the menu isn't running
+    if subprocess.run(["pidof", "emulationstation"], capture_output=True).returncode == 0:
+        return False             # it is there but busy: try again next time
+    root = load_list(system)
+    for e in entries:
+        for old in [n for n in root.findall("game") if n.findtext("path") == e.findtext("path")]:
+            root.remove(old)
+        root.append(e)
+    path = f"{DATA}/roms/{system}/gamelist.xml"
+    ET.ElementTree(root).write(path + ".new", encoding="utf-8", xml_declaration=True)
+    with open(path + ".new", "rb") as f:
+        os.fsync(f.fileno())
+    os.replace(path + ".new", path)
+    return True
+
+
+def sync():
+    server = Server()
+    games = server.games()
+    with open(CACHE + "/server", "w") as f:      # gamebrick-update looks here for updates kept at home
+        f.write(server.base)
+    mine, lists, added = Installed(), {}, []
+    for g in games:
+        while game_running():
+            time.sleep(5)
+        system = g["system"]
+        pictures = g.setdefault("pictures", {})
+        if (not re.fullmatch(r"[a-z0-9_+-]+", system) or system in BAD_SYSTEMS or not good_name(g["file"])
+                or not os.path.isdir(f"{DATA}/roms/{system}") or not all(good_name(p["file"]) for p in pictures.values())
+                or not set(pictures) <= {"image", "thumbnail"}):
+            continue
+        try:
+            there = bring(server, mine, g, f"{system}/{g['file']}")
+            if not there:
+                continue
+            for p in pictures.values():
+                bring(server, mine, p, f"{system}/images/{p['file']}")
+        except ValueError as e:
+            print(f"skipped {g['file']}: {e}")
+            continue
+        if there == "new":
+            added.append(g.get("name") or g["file"])
+        lists.setdefault(system, []).append(g)
+    for system, here in lists.items():
+        try:
+            root = load_list(system)
+        except (ET.ParseError, ValueError):
+            print(f"{system}: the game list can't be read, so it was left alone")
+            continue
+        entries = [e for e in (entry_for(root, g) for g in here) if e is not None]
+        if entries:
+            while game_running():
+                time.sleep(5)
+            tell_menu(system, entries)
+    if added:
+        text = f"New game: {added[0]}" if len(added) == 1 else f"{len(added)} new games"
+        print(text)
+        try:
+            post("/notify", text.encode(), "text/plain")
+        except OSError:
+            pass
+    return 0
+
+
+def main():
+    if not os.path.exists(CONFIG):
+        return 4                 # not set up
+    os.makedirs(CACHE, exist_ok=True)
+    lock = open(CACHE + "/lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return sync()
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as e:
+        print(f"library: {e}")
+        return 3
+
+
+if __name__ == "__main__":
+    sys.exit(main())
