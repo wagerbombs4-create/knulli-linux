@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests for gamebrick-update, the home library and the home server with its web page, on small made-up files.
-Needs openssl and xdelta3. Nothing outside a temporary folder is touched."""
+Needs openssl, xdelta3 and curl. Nothing outside a temporary folder is touched."""
 import hashlib, hmac, http.client, http.server, json, os, random, shutil, signal, socket, subprocess, sys, tempfile, threading, time, unittest, urllib.parse, zipfile, io, zlib
 import xml.etree.ElementTree as ET
 
@@ -109,6 +109,31 @@ class Update(unittest.TestCase):
         self.assertEqual(get(self.path("knulli")), self.old)
         self.assertFalse(os.path.exists(self.path("knulli.new")))
         self.assertEqual(os.path.exists(self.path("knulli.update")), ready)
+
+    def test_online_asks_home_only(self):
+        """The menu's check before an update: the home server, else the router, never the internet."""
+        fake = self.t + "/fake"
+        def online(route="", ping=1, neigh="", server=None):
+            put(fake + "/ip", f'#!/bin/sh\n[ "$1" = neigh ] && echo "{neigh}" || echo "{route}"\n')
+            put(fake + "/ping", f'#!/bin/sh\necho "$@" >> {self.t}/pinged\nexit {ping}\n')
+            for n in ("ip", "ping"):
+                os.chmod(f"{fake}/{n}", 0o755)
+            path = self.root + "/userdata/system/gamebrick-library.txt"
+            if server:
+                put(path, f"server={server}\r\nkey=x\r\n")
+            elif os.path.exists(path):
+                os.remove(path)
+            return subprocess.run(["sh", BIN + "/gamebrick-online"], env={**os.environ, "GB_ROOT": self.root, "PATH": fake + ":" + os.environ["PATH"]}).returncode
+        put(self.out + "/health", "ok")
+        home, gone, route = f"http://127.0.0.1:{self.http.server_port}", "http://127.0.0.1:1", "default via 10.10.20.1 dev wlan0"
+        self.assertEqual(online(server=home), 0)
+        self.assertFalse(os.path.exists(self.t + "/pinged"))
+        self.assertEqual(online(route, ping=0, server=gone), 0)
+        self.assertEqual(online(route, ping=0), 0)
+        self.assertEqual(online(route, neigh="10.10.20.1 dev wlan0 lladdr 00:11:22:33:44:55 REACHABLE"), 0)
+        self.assertNotEqual(online(route, neigh="10.10.20.1 dev wlan0  FAILED"), 0)
+        self.assertNotEqual(online(server=gone), 0)
+        self.assertEqual({l.split()[-1] for l in get(self.t + "/pinged").decode().splitlines()}, {"10.10.20.1"})
 
     def test_patch(self):
         self.assertEqual(self.run_it("check"), (0, "gameBrick-1.1.0 2026/12/26 10:00"))
