@@ -90,6 +90,14 @@
           <path>./art/icons/playnearby.png</path>
           <color>${ink}</color>
         </image>
+        <image name="icon_getgames">
+          <pos>0 0.5</pos>
+          <origin>0 0.5</origin>
+          <size>0.155 0.72</size>
+          <visible>{system:name} == 'getgames'</visible>
+          <path>./art/icons/getgames.png</path>
+          <color>${ink}</color>
+        </image>
         <image name="icon_action">
           <pos>0 0.5</pos>
           <origin>0 0.5</origin>
@@ -157,8 +165,8 @@
         <text name="shelf">
           <pos>0.21 0</pos>
           <size>0.79 1</size>
-          <visible>({system:hardwareType} == 'auto collection' || {system:hardwareType} == 'custom collection')</visible>
-          <text>{system:name} == 'recent' ? "Continue" : ({system:name} == 'favorites' ? "Favorites" : ({system:name} == 'all' ? "All games" : ({system:name} == '2players' ? "Play together" : ({system:name} == 'play nearby' ? "Play nearby" : ({system:name} == '_action' ? "Action" : ({system:name} == '_adventure' ? "Adventure" : ({system:name} == '_platform' ? "Run and jump" : ({system:name} == '_puzzle' ? "Puzzles" : ({system:name} == '_racedriving' ? "Racing" : ({system:name} == '_sports' ? "Sports" : ({system:name} == '_musicanddance' ? "Music" : ({system:name} == '_roleplayings' ? "Quests" : (proper({system:fullName}))))))))))))))</text>
+          <visible>({system:hardwareType} == 'auto collection' || {system:hardwareType} == 'custom collection' || {system:name} == 'getgames')</visible>
+          <text>{system:name} == 'recent' ? "Continue" : ({system:name} == 'favorites' ? "Favorites" : ({system:name} == 'all' ? "All games" : ({system:name} == '2players' ? "Play together" : ({system:name} == 'play nearby' ? "Play nearby" : ({system:name} == 'getgames' ? "Get games" : ({system:name} == '_action' ? "Action" : ({system:name} == '_adventure' ? "Adventure" : ({system:name} == '_platform' ? "Run and jump" : ({system:name} == '_puzzle' ? "Puzzles" : ({system:name} == '_racedriving' ? "Racing" : ({system:name} == '_sports' ? "Sports" : ({system:name} == '_musicanddance' ? "Music" : ({system:name} == '_roleplayings' ? "Quests" : (proper({system:fullName})))))))))))))))</text>
           <fontPath>${fontTitle}</fontPath>
           <fontSize>0.05729</fontSize>
           <color>${ink}</color>
@@ -168,7 +176,7 @@
         <text name="console">
           <pos>0 0</pos>
           <size>1 1</size>
-          <visible>{system:hardwareType} != 'auto collection' &amp;&amp; {system:hardwareType} != 'custom collection'</visible>
+          <visible>{system:hardwareType} != 'auto collection' &amp;&amp; {system:hardwareType} != 'custom collection' &amp;&amp; {system:name} != 'getgames'</visible>
           <text>{system:fullName}</text>
           <fontPath>${fontText}</fontPath>
           <fontSize>0.04297</fontSize>

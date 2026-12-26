@@ -11,9 +11,9 @@ services:
     environment:
       ADDRESS: "http://192.168.1.50:8790"          # CHANGE: the Synology's own address
     volumes:
-      - ./server.py:/app/server.py:ro
+      - ./app:/app:ro
       - ./config:/config
-      - /volume1/gamebrick/library:/library:ro     # CHANGE: holds the roms folder
+      - /volume1/gamebrick/library:/library        # CHANGE: holds the roms folder
       - /volume1/gamebrick/updates:/updates:ro     # CHANGE: holds release files, may be empty
     read_only: true
     security_opt: ["no-new-privileges:true"]

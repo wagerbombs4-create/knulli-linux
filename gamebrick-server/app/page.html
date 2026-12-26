@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>gameBrick library</title>
+<style>
+:root{--bg:#081f28;--panel:#0f2e3a;--line:#275061;--ink:#fff;--soft:#b3cad3;--sun:#ffd98a;--teal:#1ba79f;--warn:#f3a06b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif;padding-bottom:110px}
+main{max-width:960px;margin:0 auto;padding:32px 24px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font-size:32px;line-height:1.1;margin:0;font-weight:800}
+[hidden]{display:none!important}
+#login{max-width:360px;margin:32px 0}#login .meta{margin-top:18px}
+#drop{display:block;margin:28px 0;padding:44px 24px;border:3px dashed var(--line);border-radius:16px;text-align:center;cursor:pointer}
+#drop strong{display:block;color:var(--ink);font-size:24px}#drop span{color:var(--soft)}
+#drop.over,#drop:hover,#drop:focus-within{border-color:var(--sun);background:var(--panel)}
+#drop input{position:absolute;opacity:0;width:1px;height:1px}
+.game{display:grid;grid-template-columns:170px 1fr;gap:22px;background:var(--panel);border-radius:16px;padding:20px;margin-bottom:18px}
+.art img{width:100%;border-radius:8px;display:block;margin-bottom:8px;background:var(--bg)}
+.noart{border:2px solid var(--line);border-radius:8px;padding:36px 12px;text-align:center;color:var(--soft)}
+label{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-bottom:12px}
+input[type=text],input[type=password],textarea,select{display:block;width:100%;margin-top:4px;padding:9px 11px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+input.title{font-size:20px;font-weight:700}
+textarea{min-height:84px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.meta{margin:0 0 12px;color:var(--soft);overflow-wrap:anywhere}
+.note{margin:0 0 12px;color:var(--warn);font-weight:600}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button{font:inherit;font-weight:700;border-radius:10px;padding:10px 18px;cursor:pointer;white-space:nowrap;border:2px solid var(--line);background:none;color:var(--ink)}
+button:disabled{color:var(--soft);cursor:default}ol{padding-left:22px}button:hover:enabled{border-color:var(--sun)}
+#go{background:var(--sun);border-color:var(--sun);color:#081f28;font-size:18px;padding:12px 26px}
+#go:disabled{background:var(--line);border-color:var(--line);color:var(--soft);cursor:default}
+footer{position:fixed;left:0;right:0;bottom:0;background:#05161d;border-top:1px solid var(--line)}
+footer div{max-width:960px;margin:0 auto;padding:16px 24px;display:flex;gap:20px;align-items:center;justify-content:space-between}
+.msg{padding:14px 18px;border-radius:12px;margin-bottom:14px;background:var(--panel);display:flex;gap:16px;justify-content:space-between;align-items:center;overflow-wrap:anywhere}
+.msg.bad{border-left:6px solid var(--warn)}.msg.good{border-left:6px solid var(--teal)}
+@media(max-width:620px){.game{grid-template-columns:1fr}.art{max-width:200px}.two{grid-template-columns:1fr}footer div{flex-direction:column;align-items:stretch;gap:10px}}
+</style></head><body><main>
+<header><h1>gameBrick library</h1></header>
+<form id="login" hidden><label>Password<input type="password" id="pw" autocomplete="current-password"></label><p id="wrong" class="note" role="alert"></p><button>Open the library</button>
+<p class="meta">The password is in page-password.txt, in the server's config folder on the Synology.</p></form>
+<div id="app" hidden>
+<label id="drop"><input type="file" id="pick" multiple><strong>Drop your games here</strong><span>or click to choose files. Zip files are fine too.</span></label>
+<div id="msgs" aria-live="polite"></div><div id="games"></div></div></main>
+<footer id="foot" hidden><div><span id="status" role="status"></span><button id="go" disabled>Add to the library</button></div></footer>
+<script>
+const $=s=>document.querySelector(s);
+const shelves=[['Platform','Run and jump'],['Action','Action'],['Adventure','Adventure'],['Puzzle-Game','Puzzles'],['Racing','Racing'],['Role Playing Game','Quests'],['Sports','Sports'],['Music and Dance','Music']];
+let games=[],busy=0,queue=[],running=false;
+function el(tag,props,...kids){const e=Object.assign(document.createElement(tag),props||{});e.append(...kids);return e}
+async function call(path,args,opt){
+  const r=await fetch('/page'+path+'?'+new URLSearchParams(args||{}),Object.assign({headers:{'X-GB-Page':'1'}},opt));
+  const j=await r.json().catch(()=>({error:'The server gave an answer I could not read.'}));
+  if(r.status===401&&path!=='/login')show(false);
+  if(!r.ok)throw new Error(j.error||'Something went wrong.');return j}
+function say(text,kind){const m=el('div',{className:'msg '+kind},el('span',{textContent:text}));
+  const x=el('button',{textContent:'OK',onclick:()=>m.remove()});m.append(x);$('#msgs').append(m)}
+function foot(text){
+  $('#go').disabled=!games.length||busy>0;
+  $('#go').textContent=games.length?`Add ${games.length} game${games.length>1?'s':''} to the library`:'Add to the library';
+  $('#status').textContent=text||(games.length?'Check the details, then add.':'')}
+async function doubles(){
+  if(!games.length)return;
+  try{const d=(await call('/doubles')).doubles;for(const g of games){g.dupe=d[g.id]||'';const n=document.getElementById('d'+g.id);if(n){n.textContent=dupeText(g);n.hidden=!g.dupe}}}catch(e){}}
+const dupeText=g=>!g.dupe?'':g.dupe===g.file?'This game is already in the library. Adding it only updates its details.':`This game looks like it's already in the library, as ${g.dupe}.`;
+function notes(g){const n=[];
+  if(g.match==='guess')n.push('Best guess from the file name. Check that this is the right game.');
+  if(g.match==='none')n.push("I couldn't work out which game this is. Fill in what you'd like to show.");
+  if(g.rating==='M'||g.rating==='T')n.push(g.rating==='M'?'Rated Mature, for ages 17 and up.':'Rated Teen, for ages 13 and up.');
+  if(/shoot/i.test(g.genre))n.push('This is a shooting game.');return n}
+function draw(g){
+  const save=async()=>{g.title=t.value;g.desc=d.value;g.genre=s.value;g.players=p.value;
+    try{await call('/save',{},{method:'POST',body:JSON.stringify(g)});doubles()}catch(e){say(g.file+': '+e.message,'bad')}};
+  const change=()=>{g.saving=save()};
+  const t=el('input',{type:'text',className:'title',value:g.title,onchange:change}),d=el('textarea',{value:g.desc,onchange:change,placeholder:'A line or two about the game'});
+  const list=shelves.slice();if(!shelves.some(x=>x[0]===g.genre))list.unshift([g.genre,g.genre.split(', ').map(x=>(shelves.find(y=>y[0]===x)||[])[1]).filter(Boolean).join(' and ')||'All games only']);
+  const s=el('select',{onchange:change},...list.map(x=>el('option',{value:x[0],textContent:x[1]})));s.value=g.genre;
+  const counts=['','1','1-2','1-3','1-4','1-5','1-8'];if(!counts.includes(g.players))counts.push(g.players);
+  const p=el('select',{onchange:change},...counts.map(x=>el('option',{value:x,textContent:x===''?'Not known':x==='1'?'1 player':x.replace('-',' to ')+' players'})));p.value=g.players;
+  const art=el('div',{className:'art'});
+  for(const k of['thumb','image'])if(g[k])art.append(el('img',{src:'/page/art?'+new URLSearchParams({id:g.id,kind:k}),alt:k==='thumb'?'Box art for '+g.title:'Screenshot of '+g.title}));
+  if(!g.thumb&&!g.image)art.append(el('div',{className:'noart',textContent:'No picture found'}));
+  const box=el('section',{className:'game'},art,el('div',{},
+    el('p',{className:'meta',textContent:[g.systemLabel,g.year,g.developer,g.file].filter(Boolean).join(', ')}),
+    ...notes(g).map(x=>el('p',{className:'note',textContent:x})),el('p',{className:'note',id:'d'+g.id,textContent:dupeText(g),hidden:!g.dupe}),
+    el('label',{},'Name',t),el('label',{},'Description',d),
+    el('div',{className:'two'},el('label',{},'Shelf',s),el('label',{},'Players',p)),
+    el('button',{textContent:'Remove',onclick:async()=>{if(busy)return;try{await call('/remove',{id:g.id},{method:'POST'})}catch(e){}games=games.filter(x=>x!==g);box.remove();foot()}})));
+  g.box=box;$('#games').append(box)}
+function take(files){queue.push(...files);run()}
+async function run(){
+  if(running)return;running=true;busy++;let n=0;
+  while(queue.length){const f=queue.shift();n++;if(f.size>100*1024*1024){say(f.name+': That file is too big to be a cartridge game.','bad');continue}foot(`Looking up ${f.name}`+(queue.length?`, ${queue.length} more to go`:''));
+    try{const g=await call('/load',{name:f.name},{method:'POST',body:f});games.push(g);draw(g)}catch(e){say(f.name+': '+(e instanceof TypeError?"I couldn't read this. Drop in game files, not folders.":e.message),'bad')}}
+  busy--;running=false;await doubles();foot()}
+$('#pick').onchange=e=>{take(e.target.files);e.target.value=''};
+let depth=0;addEventListener('dragenter',e=>{e.preventDefault();depth++;$('#drop').classList.add('over')});
+addEventListener('dragleave',()=>{if(--depth<=0){depth=0;$('#drop').classList.remove('over')}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();depth=0;$('#drop').classList.remove('over');take(e.dataTransfer.files)});
+$('#go').onclick=async()=>{
+  if(busy)return;busy++;$('#msgs').replaceChildren();let ok=0;const all=games.slice();
+  await Promise.all(all.map(g=>g.saving));
+  for(const g of all){foot(`Adding ${g.title}`);
+    try{await call('/add',{id:g.id},{method:'POST'});ok++;games=games.filter(x=>x!==g);g.box.remove()}catch(e){say(g.title+': '+e.message,'bad')}}
+  busy--;
+  if(ok)say(`${ok} game${ok>1?'s are':' is'} in the library. On a Brick, open Get games to download ${ok>1?'them':'it'}.`,'good');
+  foot()};
+function show(on){$('#login').hidden=on;$('#app').hidden=!on;$('#foot').hidden=!on;if(!on)$('#pw').focus()}
+async function start(){games=(await call('/waiting')).games;show(true);$('#games').replaceChildren();games.forEach(draw);doubles();foot()}
+$('#login').onsubmit=async e=>{e.preventDefault();$('#wrong').textContent='';
+  try{await call('/login',{},{method:'POST',body:$('#pw').value.trim()});$('#pw').value='';await start()}catch(e){$('#wrong').textContent=e.message}};
+start().catch(e=>{if($('#login').hidden){show(true);say(e.message,'bad')}});
+</script></body></html>

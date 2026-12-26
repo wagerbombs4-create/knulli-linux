@@ -38,4 +38,5 @@
   <!-- Continue and Favorites use the full picture. Every other shelf is a wall of covers. -->
   <include if="${system.theme} == 'auto-lastplayed' || ${system.theme} == 'auto-favorites'">./views/picture.xml</include>
   <include if="${system.theme} != 'auto-lastplayed' &amp;&amp; ${system.theme} != 'auto-favorites'">./views/wall.xml</include>
+  <include if="${system.theme} == 'getgames'">./views/name-getgames.xml</include>
 </theme>
