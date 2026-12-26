@@ -1,0 +1,41 @@
+Check the home network, not the internet, before an update
+
+The update menu pinged Google, Cloudflare and Quad9 first and stopped when they
+didn't answer, although gameBrick updates usually come from the home server.
+Also show the reason when the update check couldn't look, instead of
+"No update available".
+
+--- a/es-app/src/guis/GuiUpdate.cpp
++++ b/es-app/src/guis/GuiUpdate.cpp
+@@ -30,7 +30,7 @@
+ 
+ void GuiUpdate::threadPing()
+ {	
+-	if (ApiSystem::getInstance()->ping())
++	if (system("gamebrick-online") == 0)
+ 	{
+ 		std::vector<std::string> msgtbl;
+ 		if (ApiSystem::getInstance()->canUpdate(msgtbl))
+@@ -41,7 +41,13 @@
+ 			onUpdateAvailable();
+ 		}
+ 		else
++		{
++			// Says why, when it couldn't look
++			if (!msgtbl.empty() && msgtbl.back() != "No update available")
++				mUpdateVersion = msgtbl.back();
++
+ 			onNoUpdateAvailable();
++		}
+ 	}
+ 	else
+ 		onPingError();
+@@ -120,7 +126,7 @@
+ 		case 6:
+ 
+ 			mState = 0;
+-			window->pushGui(new GuiMsgBox(window, _("NO UPDATE AVAILABLE"), _("OK"), [this] 
++			window->pushGui(new GuiMsgBox(window, mUpdateVersion.empty() ? _("NO UPDATE AVAILABLE") : mUpdateVersion, _("OK"), [this] 
+ 			{
+ 				mState = -1;
+ 			}));

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Exit 0 if this Brick is on a network at home. The update menu asks this before it looks for
+# an update. It never talks to the internet: only to the home server, or else to the router.
+server=$(sed -n 's/^server=//p' "${GB_ROOT}/userdata/system/gamebrick-library.txt" 2>/dev/null | tr -d ' \r' | head -n 1)
+[ -n "$server" ] && curl -fs -o /dev/null -m 5 "${server%/}/health" && exit 0
+
+router=$(ip -4 route show default 2>/dev/null | sed -n 's/^default via \([0-9.]*\).*/\1/p' | head -n 1)
+[ -n "$router" ] || exit 1
+ping -c 1 -W 2 "$router" >/dev/null 2>&1 && exit 0
+# Some routers don't answer pings, but trying one shows whether the router is there
+ip neigh show "$router" 2>/dev/null | grep -q lladdr
