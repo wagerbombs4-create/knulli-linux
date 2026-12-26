@@ -1,0 +1,16 @@
+Show the clock in 12-hour format unless somebody turns that off
+
+The switch in the menu still works both ways, and a saved choice still wins.
+
+diff --git a/es-core/src/Settings.cpp b/es-core/src/Settings.cpp
+--- a/es-core/src/Settings.cpp
++++ b/es-core/src/Settings.cpp
+@@ -21,7 +21,7 @@ IMPLEMENT_STATIC_BOOL_SETTING(DebugMouse, false)
+ IMPLEMENT_STATIC_BOOL_SETTING(ShowControllerActivity, true)
+ IMPLEMENT_STATIC_BOOL_SETTING(ShowControllerBattery, true)
+ IMPLEMENT_STATIC_BOOL_SETTING(DrawClock, true)
+-IMPLEMENT_STATIC_BOOL_SETTING(ClockMode12, false)
++IMPLEMENT_STATIC_BOOL_SETTING(ClockMode12, true)
+ IMPLEMENT_STATIC_BOOL_SETTING(DrawFramerate, false)
+ IMPLEMENT_STATIC_BOOL_SETTING(UseFileCache, true)
+ IMPLEMENT_STATIC_BOOL_SETTING(VolumePopup, true)
