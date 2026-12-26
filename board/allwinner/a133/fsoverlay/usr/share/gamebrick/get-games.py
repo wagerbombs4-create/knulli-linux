@@ -66,9 +66,12 @@ class App:
         pygame.display.init()
         pygame.font.init()
         try:
-            self.screen = pygame.display.set_mode((W, H), pygame.FULLSCREEN | pygame.SCALED)
-        except pygame.error:
-            self.screen = pygame.display.set_mode((W, H), pygame.FULLSCREEN)
+            self.window = pygame.display.set_mode((W, H), pygame.FULLSCREEN | pygame.SCALED)
+        except pygame.error as e:
+            print(f"get games: no scaled screen: {e}", flush=True)
+            self.window = pygame.display.set_mode((W, H), pygame.FULLSCREEN)
+        self.screen = pygame.Surface((W, H), pygame.SRCALPHA, 32)
+        print(f"get games: screen {pygame.display.get_driver()} {self.window.get_size()} {self.window.get_masks()}", flush=True)
         pygame.mouse.set_visible(False)
         controller.init()
         self.pads = {}
@@ -80,6 +83,7 @@ class App:
         self.done, self.total, self.stop, self.problem = 0, 1, False, ""
         self.had = set()                              # picked since the screen opened
         self.dirty, self.running, self.held_key = True, True, None
+        self.again, self.shown_at = 0, 0
         threading.Thread(target=self.cover_loop, daemon=True).start()
         self.look()
 
@@ -270,7 +274,19 @@ class App:
     def draw(self):
         self.screen.fill(GROUND)
         {"message": self.draw_message, "wall": self.draw_wall, "game": self.draw_game}[self.view]()
+        self.again = 5
+        self.show()
+
+    def show(self):
+        """Puts the drawing on the screen. pygame leaves the see-through part of its own screen at 0, which
+        a PC ignores but the Brick may show as nothing at all, so this sends the solid drawing as it is."""
+        ours, theirs = self.screen, self.window
+        if theirs.get_bitsize() == 32 and theirs.get_masks()[:3] == ours.get_masks()[:3] and theirs.get_pitch() == ours.get_pitch():
+            theirs.get_buffer().write(ours.get_buffer().raw)
+        else:
+            theirs.blit(ours, (0, 0))
         pygame.display.flip()
+        self.shown_at = time.monotonic()
 
     def draw_message(self):
         title, more = self.message
@@ -365,6 +381,9 @@ class App:
             if self.dirty:
                 self.dirty = False
                 self.draw()
+            elif self.again or time.monotonic() > self.shown_at + 1:   # the Brick can hold a picture back until the next one
+                self.again = max(0, self.again - 1)
+                self.show()
         self.stop = True
         if self.got_any:                              # so that the new games are on every shelf
             try:
